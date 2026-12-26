@@ -1,230 +1,389 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
     <Style src="project://database/Assets/UI/JanggiBoard.uss?fileID=7433441132597879392&amp;guid=b4c8e242873614840ba05f4623d5caa8&amp;type=3#JanggiBoard"/>
     <ui:VisualElement name="root-container" class="root-container">
-        <!-- 1. 메인 메뉴 화면 -->
+
+        <!-- 인게임 전체 화면 계절 산수 수묵 배경 (부모 여백/SafeArea/max-width 무관하게 풀스크린 커버) -->
+        <ui:VisualElement name="game-bg-full" class="game-bg-full" style="display: none;" picking-mode="Ignore"/>
+
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- 1. 메인 메뉴 화면 (수묵 사계절 화첩 _17)                  -->
+        <!-- ═══════════════════════════════════════════════════════ -->
         <ui:VisualElement name="main-menu-screen" class="screen-container main-menu-screen">
-            <ui:VisualElement class="menu-title-area" style="height: 272px; width: 620px;">
-                <ui:Label text="將 棋" class="menu-title-hanja" style="font-size: 170px;"/>
-                <ui:Label name="menu-title-sub" text="장기 덱빌딩 디펜스" class="menu-title-korean" style="font-size: 44px;"/>
-                <ui:Label name="menu-subtitle" text="혼자하는 장기 미니게임" class="menu-subtitle" style="font-size: 27px;"/>
+
+            <!-- 상단 헤더 & 햅틱/언어 유틸 바 -->
+            <ui:VisualElement name="menu-header" class="sumi-panel menu-header">
+                <ui:VisualElement name="menu-header-bg" class="bg-img-layer bg-img-header" picking-mode="Ignore"/>
+                <ui:VisualElement class="menu-header-left">
+                    <ui:Label name="menu-header-seal" text="將" class="theme-seal menu-seal-square"/>
+                    <ui:Label name="menu-subtitle" text="혼자하는 장기 미니게임" class="menu-header-subtitle"/>
+                </ui:VisualElement>
+                <ui:VisualElement class="menu-header-right">
+                    <ui:Button name="btn-haptic-toggle" class="util-img-btn util-btn-haptic">
+                        <ui:VisualElement name="btn-haptic-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                        <ui:Label name="btn-haptic-label" text="햅틱: 켜짐" class="util-btn-text util-btn-text--primary" picking-mode="Ignore"/>
+                    </ui:Button>
+                    <ui:Button name="btn-language-toggle" class="util-img-btn util-btn-lang">
+                        <ui:VisualElement name="btn-language-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                        <ui:Label name="btn-language-label" text="한국어 (KO)" class="util-btn-text util-btn-text--han" picking-mode="Ignore"/>
+                    </ui:Button>
+                </ui:VisualElement>
             </ui:VisualElement>
-            
-            <ui:VisualElement class="difficulty-section" style="height: 528px;">
-                <ui:Label name="menu-diff-section-title" text="AI 난이도 선택" class="section-title" style="font-size: 35px;"/>
-                <ui:VisualElement class="difficulty-grid" style="align-items: stretch; height: 458px; align-content: center; align-self: center; justify-content: space-between;">
-                    <ui:VisualElement class="diff-card-wrapper">
-                        <ui:VisualElement class="diff-card-shadow"/>
-                        <ui:VisualElement name="diff-card-easy" class="diff-card">
-                            <ui:Label name="diff-easy-title" text="하 (입문)" class="diff-card-title diff-title-easy"/>
-                            <ui:Label name="diff-easy-desc" text="무작위 소환&#10;초보자 추천" class="diff-card-desc"/>
+
+            <!-- 중앙 메인 콘텐츠 (동적 사계절 화첩 + 난이도 선택) -->
+            <ui:VisualElement class="menu-main-content">
+
+                <!-- 사계절 히어로 카드 -->
+                <ui:VisualElement name="hero-card" class="sumi-panel hero-card">
+                    <ui:VisualElement class="hero-artwork-box">
+                        <ui:VisualElement name="hero-artwork-img" class="bg-img-layer hero-artwork-img" picking-mode="Ignore"/>
+                        <ui:VisualElement class="hero-artwork-scrim" picking-mode="Ignore"/>
+
+                        <!-- 좌상단 계절 테마 배지 -->
+                        <ui:VisualElement class="hero-season-badge">
+                            <ui:Label name="hero-season-hanja" text="墨" class="theme-seal hero-season-hanja"/>
+                            <ui:Label name="hero-season-label" text="수묵정석 · 기본" class="hero-season-label"/>
+                        </ui:VisualElement>
+
+                        <!-- 우상단 장기 인장 -->
+                        <ui:VisualElement class="hero-stamp-badge">
+                            <ui:VisualElement class="hero-stamp-dot"/>
+                            <ui:Label text="將 棋" class="hero-stamp-text"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <ui:VisualElement class="diff-card-wrapper">
-                        <ui:VisualElement class="diff-card-shadow"/>
-                        <ui:VisualElement name="diff-card-normal" class="diff-card">
-                            <ui:Label name="diff-normal-title" text="중 (보통)" class="diff-card-title diff-title-normal"/>
-                            <ui:Label name="diff-normal-desc" text="자원 비축&#10;표준 밸런스" class="diff-card-desc"/>
+                    <!-- 타이틀 & 테마 팔각 패 스트립 -->
+                    <ui:VisualElement class="hero-title-strip">
+                        <ui:VisualElement name="hero-strip-bg" class="bg-img-layer bg-img-strip" picking-mode="Ignore"/>
+                        <ui:VisualElement class="hero-title-col">
+                            <ui:Label name="menu-title-sub" text="장기 덱빌딩 디펜스" class="hero-title-main"/>
+                            <ui:Label name="hero-desc" text="한 수의 포진으로 전장을 지키는 1인 전략 수비전" class="hero-title-desc"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="hero-badge-piece" class="hero-badge-piece">
+                            <ui:Label name="hero-badge-text" text="수묵" class="hero-badge-text"/>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+                </ui:VisualElement>
+
+                <!-- AI 난이도 선택 섹션 (4계절 목록) -->
+                <ui:VisualElement class="difficulty-section">
+                    <ui:VisualElement class="diff-section-header">
+                        <ui:Label name="menu-diff-section-title" text="AI 난이도 선택" class="section-title"/>
+                        <ui:VisualElement class="selected-diff-pill">
+                            <ui:Label name="selected-difficulty-summary" text="중 (보통) · 수묵정석" class="selected-diff-pill-text"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <ui:VisualElement class="diff-card-wrapper">
-                        <ui:VisualElement class="diff-card-shadow"/>
-                        <ui:VisualElement name="diff-card-hard" class="diff-card">
-                            <ui:Label name="diff-hard-title" text="상 (숙련)" class="diff-card-title diff-title-hard"/>
-                            <ui:Label name="diff-hard-desc" text="연계&#10;스폰 블로킹" class="diff-card-desc"/>
+                    <ui:VisualElement name="difficulty-list" class="sumi-panel difficulty-list">
+                        <ui:VisualElement name="diff-panel-bg" class="bg-img-layer bg-img-panel-subtle" picking-mode="Ignore"/>
+
+                        <!-- 하 · 청산초입 -->
+                        <ui:VisualElement name="diff-card-easy" class="diff-row diff-row--first">
+                            <ui:VisualElement class="diff-row-left">
+                                <ui:VisualElement name="diff-easy-piece" class="diff-row-piece">
+                                    <ui:Label name="diff-easy-kanji" text="下" class="diff-row-kanji"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="diff-row-text-col">
+                                    <ui:VisualElement class="diff-row-title-line">
+                                        <ui:Label name="diff-easy-title" text="하 · 청산초입" class="diff-row-title"/>
+                                        <ui:Label name="diff-easy-tag" text="봄 · 입문" class="diff-row-tag diff-tag-easy"/>
+                                    </ui:VisualElement>
+                                    <ui:Label name="diff-easy-desc" text="무작위 소환 · 초보자 추천" class="diff-row-desc"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="diff-easy-dot" class="diff-radio-dot">
+                                <ui:VisualElement class="diff-radio-inner"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- 중 · 수묵정석 -->
+                        <ui:VisualElement name="diff-card-normal" class="diff-row">
+                            <ui:VisualElement class="diff-row-left">
+                                <ui:VisualElement name="diff-normal-piece" class="diff-row-piece">
+                                    <ui:Label name="diff-normal-kanji" text="中" class="diff-row-kanji"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="diff-row-text-col">
+                                    <ui:VisualElement class="diff-row-title-line">
+                                        <ui:Label name="diff-normal-title" text="중 · 수묵정석" class="diff-row-title"/>
+                                        <ui:Label name="diff-normal-tag" text="기본 · 보통" class="diff-row-tag diff-tag-normal"/>
+                                    </ui:VisualElement>
+                                    <ui:Label name="diff-normal-desc" text="자원 비축 · 표준 전략 밸런스" class="diff-row-desc"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="diff-normal-dot" class="diff-radio-dot">
+                                <ui:VisualElement class="diff-radio-inner"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- 상 · 추풍낙엽 -->
+                        <ui:VisualElement name="diff-card-hard" class="diff-row">
+                            <ui:VisualElement class="diff-row-left">
+                                <ui:VisualElement name="diff-hard-piece" class="diff-row-piece">
+                                    <ui:Label name="diff-hard-kanji" text="上" class="diff-row-kanji"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="diff-row-text-col">
+                                    <ui:VisualElement class="diff-row-title-line">
+                                        <ui:Label name="diff-hard-title" text="상 · 추풍낙엽" class="diff-row-title"/>
+                                        <ui:Label name="diff-hard-tag" text="가을 · 숙련" class="diff-row-tag diff-tag-hard"/>
+                                    </ui:VisualElement>
+                                    <ui:Label name="diff-hard-desc" text="연계 포진 · 스폰 경로 차단" class="diff-row-desc"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="diff-hard-dot" class="diff-radio-dot">
+                                <ui:VisualElement class="diff-radio-inner"/>
+                            </ui:VisualElement>
+                        </ui:VisualElement>
+
+                        <!-- 극악 · 혈묵수라 -->
+                        <ui:VisualElement name="diff-card-hell" class="diff-row">
+                            <ui:VisualElement class="diff-row-left">
+                                <ui:VisualElement name="diff-hell-piece" class="diff-row-piece">
+                                    <ui:Label name="diff-hell-kanji" text="極" class="diff-row-kanji"/>
+                                </ui:VisualElement>
+                                <ui:VisualElement class="diff-row-text-col">
+                                    <ui:VisualElement class="diff-row-title-line">
+                                        <ui:Label name="diff-hell-title" text="극악 · 혈묵수라" class="diff-row-title"/>
+                                        <ui:Label name="diff-hell-tag" text="겨울 · 신" class="diff-row-tag diff-tag-hell"/>
+                                    </ui:VisualElement>
+                                    <ui:Label name="diff-hell-desc" text="외통수 압박 · 빈틈없는 수비" class="diff-row-desc"/>
+                                </ui:VisualElement>
+                            </ui:VisualElement>
+                            <ui:VisualElement name="diff-hell-dot" class="diff-radio-dot">
+                                <ui:VisualElement class="diff-radio-inner"/>
+                            </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <ui:VisualElement class="diff-card-wrapper">
-                        <ui:VisualElement class="diff-card-shadow"/>
-                        <ui:VisualElement name="diff-card-hell" class="diff-card">
-                            <ui:Label name="diff-hell-title" text="극악 (신)" class="diff-card-title diff-title-hell"/>
-                            <ui:Label name="diff-hell-desc" text="외통수 올인&#10;완벽한 수비" class="diff-card-desc"/>
+                    <!-- 선택 테마 요약 스펙 바 -->
+                    <ui:VisualElement class="sumi-panel spec-strip">
+                        <ui:VisualElement class="spec-item">
+                            <ui:Label name="spec-label-theme" text="전장 테마" class="spec-label"/>
+                            <ui:Label name="spec-theme-name" text="수묵정석 (기본)" class="spec-value spec-value--accent"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="spec-divider"/>
+                        <ui:VisualElement class="spec-item">
+                            <ui:Label name="spec-label-ai" text="AI 성향" class="spec-label"/>
+                            <ui:Label name="spec-ai-style" text="균형 포진" class="spec-value"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement class="spec-divider"/>
+                        <ui:VisualElement class="spec-item">
+                            <ui:Label name="spec-label-power" text="전력" class="spec-label"/>
+                            <ui:Label name="spec-power-val" text="20" class="spec-value"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
+            <!-- 하단 버튼 영역 (규칙 보기 + 게임 시작) -->
             <ui:VisualElement class="menu-action-area">
-                <ui:VisualElement class="menu-btn-wrapper">
-                    <ui:VisualElement class="menu-btn-shadow menu-btn-shadow-start"/>
-                    <ui:Button name="btn-start-game" text="게임 시작" class="menu-btn menu-btn-start"/>
-                    <ui:Button name="btn-resume-game" text="계속하기" class="menu-btn menu-btn-resume" style="display: none;"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="menu-btn-wrapper">
-                    <ui:VisualElement class="menu-btn-shadow menu-btn-shadow-rules"/>
-                    <ui:Button name="btn-open-rules" text="게임 방법 / 규칙" class="menu-btn menu-btn-rules"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="menu-btn-wrapper">
-                    <ui:VisualElement class="menu-btn-shadow menu-btn-shadow-haptic"/>
-                    <ui:Button name="btn-haptic-toggle" text="햅틱: 켜짐" class="menu-btn menu-btn-haptic"/>
-                </ui:VisualElement>
-                <ui:VisualElement class="menu-btn-wrapper">
-                    <ui:VisualElement class="menu-btn-shadow menu-btn-shadow-language"/>
-                    <ui:Button name="btn-language-toggle" text="언어: 한국어 (KO)" class="menu-btn menu-btn-language"/>
-                </ui:VisualElement>
+                <ui:Button name="btn-open-rules" class="brush-btn menu-btn-rules">
+                    <ui:VisualElement name="btn-rules-bg" class="bg-img-layer bg-img-brush-wide" picking-mode="Ignore"/>
+                    <ui:VisualElement class="brush-btn-content" picking-mode="Ignore">
+                        <ui:Label text="規" class="rules-seal-mini" picking-mode="Ignore"/>
+                        <ui:Label name="btn-open-rules-label" text="게임 규칙 보기" class="brush-btn-text brush-btn-text--rules" picking-mode="Ignore"/>
+                    </ui:VisualElement>
+                </ui:Button>
+
+                <ui:Button name="btn-start-game" class="brush-btn menu-btn-start">
+                    <ui:VisualElement name="btn-start-bg" class="bg-img-layer bg-img-brush" picking-mode="Ignore"/>
+                    <ui:Label name="btn-start-game-label" text="게임 시작" class="brush-btn-text brush-btn-text--start" picking-mode="Ignore"/>
+                </ui:Button>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- 2. 인게임 플레이 화면 -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- 2. 인게임 플레이 화면 (_1 ~ _16, _18 ~ _25)              -->
+        <!-- ═══════════════════════════════════════════════════════ -->
         <ui:VisualElement name="game-play-screen" class="screen-container game-play-screen" style="display: none;">
-            <ui:VisualElement name="header" class="header">
-                <ui:VisualElement class="header-top-wrapper">
-                    <ui:VisualElement class="header-top-shadow"/>
-                    <ui:VisualElement name="header-top" class="header-top">
-                        <ui:Label name="game-title" text="장기 아케이드" class="game-title"/>
-                        <ui:VisualElement name="header-buttons" class="header-buttons">
-                            <ui:VisualElement name="pause-button-container" class="pause-button-container">
-                                <ui:Button name="btn-pause" text="일시정지" class="pause-btn"/>
-                            </ui:VisualElement>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+            <!-- 상단 두루마리 헤더 -->
+            <ui:VisualElement name="header" class="sumi-panel header">
+                <ui:VisualElement name="header-bg" class="bg-img-layer bg-img-header" picking-mode="Ignore"/>
+                <ui:VisualElement class="header-left">
+                    <ui:Label name="header-seal" text="水墨" class="theme-seal header-seal"/>
+                    <ui:Label name="game-title" text="수묵정석 · 중" class="game-title"/>
                 </ui:VisualElement>
+                <ui:Button name="btn-pause" class="util-img-btn pause-btn">
+                    <ui:VisualElement name="btn-pause-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                    <ui:Label name="btn-pause-label" text="일시정지" class="pause-btn-text" picking-mode="Ignore"/>
+                </ui:Button>
             </ui:VisualElement>
 
             <!-- 漢 (적 AI) 패널 -->
-            <ui:VisualElement name="han-panel-wrapper" class="player-panel-wrapper han-panel-wrapper">
-                <ui:VisualElement class="player-panel-shadow han-panel-shadow"/>
-                <ui:VisualElement name="han-panel" class="player-panel han-panel">
-                    <ui:VisualElement name="han-hand-container" class="hand-container"/>
-                    <ui:VisualElement name="han-status-row" class="panel-status-row han-status-row">
-                        <ui:Label name="han-side-label" text="漢 (적 AI)" class="side-label han-label"/>
-                        <ui:VisualElement class="panel-metrics">
-                            <ui:VisualElement name="han-cost-box" class="cost-box">
-                                <ui:Label name="han-cost-label" text="코스트: 2 / 10" class="cost-label"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement name="han-field-box" class="cost-box field-box">
-                                <ui:Label name="han-field-cost-label" text="전력: 0 / 20" class="cost-label field-label"/>
-                            </ui:VisualElement>
+            <ui:VisualElement name="han-panel-wrapper" class="sumi-panel player-panel han-panel">
+                <ui:VisualElement name="han-panel-bg" class="bg-img-layer bg-img-panel" picking-mode="Ignore"/>
+                <ui:VisualElement name="han-status-row" class="panel-status-row han-status-row">
+                    <ui:VisualElement class="side-identity">
+                        <ui:VisualElement name="han-avatar" class="ai-avatar"/>
+                        <ui:Label text="漢" class="side-seal side-seal--han"/>
+                        <ui:Label name="han-side-label" text="적 AI" class="side-label han-label"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement class="panel-metrics">
+                        <ui:VisualElement name="han-cost-box" class="metric-pill">
+                            <ui:VisualElement name="han-cost-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                            <ui:Label name="han-cost-label" text="코스트 2/10" class="metric-label metric-label--han"/>
                         </ui:VisualElement>
-                        <ui:VisualElement class="discard-btn-spacer"/>
+                        <ui:VisualElement name="han-field-box" class="metric-pill">
+                            <ui:VisualElement name="han-field-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                            <ui:Label name="han-field-cost-label" text="전력 0/20" class="metric-label metric-label--neutral"/>
+                        </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
+                <ui:VisualElement name="han-hand-container" class="hand-container"/>
             </ui:VisualElement>
-            <!-- 중앙 보드 영역 -->
+
+            <!-- 중앙 9x10 수묵 장기판 -->
             <ui:VisualElement name="board-area" class="board-area">
-                <ui:VisualElement class="board-wrapper">
-                    <ui:VisualElement class="board-shadow"/>
-                    <ui:VisualElement name="board-container" class="board-container">
-                        <ui:VisualElement name="grid-background" class="grid-background"/>
+                <ui:VisualElement name="board-container" class="board-container">
+                    <!-- 인게임 장기판 백드롭 블러 레이어 (docs/design backdrop-blur-[3px] 재현) -->
+                    <ui:VisualElement name="board-backdrop-clip" class="board-backdrop-clip" picking-mode="Ignore">
+                        <ui:VisualElement name="board-backdrop-img" class="board-backdrop-img" picking-mode="Ignore"/>
+                        <ui:VisualElement name="board-backdrop-veil" class="board-backdrop-veil" picking-mode="Ignore"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="board-inner" class="board-inner">
+                        <ui:VisualElement name="grid-background" class="grid-background" picking-mode="Ignore"/>
                         <ui:VisualElement name="intersections-grid" class="intersections-grid"/>
-                        <ui:VisualElement name="piece-layer" class="piece-layer"/>
-                        <ui:VisualElement name="danger-vignette" class="danger-vignette"/>
-                        <ui:VisualElement name="callout-banner" class="callout-banner callout-banner--hidden">
-                            <ui:VisualElement class="callout-card-frame">
-                                <ui:Label name="callout-hanja" text="將 軍" class="callout-hanja"/>
-                                <ui:VisualElement class="callout-divider-line"/>
-                                <ui:Label name="callout-subtitle" text="장군!" class="callout-subtitle"/>
+                        <ui:VisualElement name="piece-layer" class="piece-layer" picking-mode="Ignore"/>
+                    </ui:VisualElement>
+                    <ui:VisualElement name="danger-vignette" class="danger-vignette" picking-mode="Ignore"/>
+
+                    <!-- 장군 / 멍군 중앙 수묵 오버레이 배너 -->
+                    <ui:VisualElement name="callout-banner" class="callout-banner callout-banner--hidden" picking-mode="Ignore">
+                        <ui:VisualElement name="callout-card-frame" class="callout-card-frame" picking-mode="Ignore">
+                            <ui:VisualElement name="callout-bg" class="bg-img-layer bg-img-callout" picking-mode="Ignore"/>
+                            <ui:VisualElement class="callout-content" picking-mode="Ignore">
+                                <ui:Label name="callout-hanja" text="將 軍" class="callout-hanja" picking-mode="Ignore"/>
+                                <ui:VisualElement name="callout-divider-line" class="callout-divider-line" picking-mode="Ignore"/>
+                                <ui:Label name="callout-subtitle" text="장군!" class="callout-subtitle" picking-mode="Ignore"/>
                             </ui:VisualElement>
+                        </ui:VisualElement>
+                    </ui:VisualElement>
+
+                    <!-- 장기판 하단 상황 알림 배너 (docs/notice 난이도별 4종 × 초/한) -->
+                    <ui:VisualElement name="status-toast" class="status-toast status-toast--cho" picking-mode="Ignore">
+                        <ui:VisualElement name="status-toast-bg" class="status-toast-bg" picking-mode="Ignore"/>
+                        <ui:VisualElement class="status-toast-veil" picking-mode="Ignore"/>
+                        <ui:VisualElement class="status-toast-content" picking-mode="Ignore">
+                            <ui:Label name="status-toast-badge" text="楚" class="status-toast-badge" picking-mode="Ignore"/>
+                            <ui:Label name="status-toast-label" text="" class="status-toast-text" picking-mode="Ignore"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
 
-            <!-- 楚 (플레이어) 액션 버튼 바 (보드와 하단 패널 사이) -->
-            <ui:VisualElement name="cho-action-bar" class="cho-action-bar">
-                <!-- 좌측: 광고 찬스 -->
-                <ui:VisualElement class="action-btn-group-left">
-                    <ui:VisualElement class="action-btn-wrapper">
-                        <ui:VisualElement class="action-btn-shadow ad-chance-btn-shadow"/>
-                        <ui:Button name="btn-ad-chance" text="광고 찬스" class="action-btn ad-chance-btn"/>
+            <!-- 楚 (플레이어) 통합 패널 (상단 액션 바 + 상태 바 + 손패 4장) -->
+            <ui:VisualElement name="cho-panel-wrapper" class="sumi-panel player-panel cho-panel">
+                <ui:VisualElement name="cho-panel-bg" class="bg-img-layer bg-img-panel" picking-mode="Ignore"/>
+
+                <!-- 상단 액션 바: 좌(광고 찬스) / 우(패 버리기, 한 수 쉼) -->
+                <ui:VisualElement name="cho-action-bar" class="cho-action-bar">
+                    <ui:Button name="btn-ad-chance" class="action-brush-btn ad-chance-btn">
+                        <ui:VisualElement name="btn-ad-bg" class="bg-img-layer bg-img-brush" picking-mode="Ignore"/>
+                        <ui:Label name="btn-ad-label" text="광고 찬스" class="action-brush-text" picking-mode="Ignore"/>
+                    </ui:Button>
+
+                    <ui:VisualElement class="action-btn-group-right">
+                        <ui:Button name="btn-discard-mode" class="action-brush-btn discard-btn">
+                            <ui:VisualElement name="btn-discard-bg" class="bg-img-layer bg-img-brush" picking-mode="Ignore"/>
+                            <ui:Label name="btn-discard-label" text="패 버리기 (-1)" class="action-brush-text" picking-mode="Ignore"/>
+                        </ui:Button>
+                        <ui:Button name="btn-pass-turn" class="action-brush-btn pass-btn">
+                            <ui:VisualElement name="btn-pass-bg" class="bg-img-layer bg-img-brush" picking-mode="Ignore"/>
+                            <ui:Label name="btn-pass-label" text="한 수 쉼" class="action-brush-text" picking-mode="Ignore"/>
+                        </ui:Button>
                     </ui:VisualElement>
                 </ui:VisualElement>
 
-                <!-- 우측: 패 버리기 & 한 수 쉼 -->
-                <ui:VisualElement class="action-btn-group-right">
-                    <ui:VisualElement class="action-btn-wrapper">
-                        <ui:VisualElement class="action-btn-shadow discard-btn-shadow"/>
-                        <ui:Button name="btn-discard-mode" text="패 버리기 (-1)" class="action-btn discard-btn"/>
+                <!-- 구분선 + 플레이어 상태 행 -->
+                <ui:VisualElement name="cho-status-row" class="panel-status-row cho-status-row">
+                    <ui:VisualElement class="side-identity">
+                        <ui:Label text="楚" class="side-seal side-seal--cho"/>
+                        <ui:Label name="cho-side-label" text="플레이어" class="side-label cho-label"/>
                     </ui:VisualElement>
-                    <ui:VisualElement class="action-btn-wrapper" style="margin-left: 8px;">
-                        <ui:VisualElement class="action-btn-shadow pass-btn-shadow"/>
-                        <ui:Button name="btn-pass-turn" text="한 수 쉼" class="action-btn pass-btn"/>
-                    </ui:VisualElement>
-                </ui:VisualElement>
-            </ui:VisualElement>
-
-            <!-- 楚 (플레이어) 패널 -->
-            <ui:VisualElement name="cho-panel-wrapper" class="player-panel-wrapper cho-panel-wrapper">
-                <ui:VisualElement class="player-panel-shadow cho-panel-shadow"/>
-                <ui:VisualElement name="cho-panel" class="player-panel cho-panel">
-                    <ui:VisualElement name="cho-status-row" class="panel-status-row">
-                        <ui:Label name="cho-side-label" text="楚 (플레이어)" class="side-label cho-label"/>
-                        <ui:VisualElement class="panel-metrics">
-                            <ui:VisualElement name="cho-cost-box" class="cost-box">
-                                <ui:Label name="cho-cost-label" text="코스트: 2 / 10" class="cost-label"/>
-                            </ui:VisualElement>
-                            <ui:VisualElement name="cho-field-box" class="cost-box field-box">
-                                <ui:Label name="cho-field-cost-label" text="전력: 0 / 20" class="cost-label field-label"/>
-                            </ui:VisualElement>
+                    <ui:VisualElement class="panel-metrics">
+                        <ui:VisualElement name="cho-cost-box" class="metric-pill">
+                            <ui:VisualElement name="cho-cost-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                            <ui:Label name="cho-cost-label" text="코스트 2/10" class="metric-label metric-label--cho"/>
+                        </ui:VisualElement>
+                        <ui:VisualElement name="cho-field-box" class="metric-pill">
+                            <ui:VisualElement name="cho-field-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                            <ui:Label name="cho-field-cost-label" text="전력 2/20" class="metric-label metric-label--neutral"/>
                         </ui:VisualElement>
                     </ui:VisualElement>
-                    <ui:VisualElement name="cho-hand-container" class="hand-container"/>
                 </ui:VisualElement>
+
+                <!-- 손패 4장 -->
+                <ui:VisualElement name="cho-hand-container" class="hand-container"/>
             </ui:VisualElement>
 
-            <!-- 🏆 보드 아래 인라인 결과창 (게임 종료 시 상하 패널이 좌측으로 사라지고 보드 아래에 등장) -->
+            <!-- 대국 결과 인라인 카드 (_13 ~ _16) -->
             <ui:VisualElement name="game-over-inline-area" class="game-over-inline-area" style="display: none;">
-                <ui:VisualElement class="game-over-inline-shadow"/>
-                <ui:VisualElement name="game-over-inline-card" class="game-over-inline-card">
-                    <!-- 1. 승리 / 패배 / 무승부 타이틀 & 배지 -->
+                <ui:VisualElement name="game-over-inline-card" class="sumi-panel game-over-inline-card">
+                    <ui:VisualElement name="result-card-bg" class="bg-img-layer bg-img-result" picking-mode="Ignore"/>
+
+                    <!-- 1. 타이틀 & 배지 -->
                     <ui:VisualElement class="inline-title-row">
                         <ui:Label name="inline-modal-title" text="승리 (勝利)" class="inline-modal-title inline-modal-title--win"/>
                         <ui:Label name="inline-modal-badge" text="외통수 제압" class="inline-modal-badge"/>
                     </ui:VisualElement>
 
-                    <!-- 2. 외통수 / 경기 종료 사유 상세 분석 -->
+                    <!-- 2. 외통수 / 경기 종료 사유 분석 -->
                     <ui:VisualElement name="inline-review-section" class="inline-review-section">
                         <ui:Label name="inline-review-desc" text="외통수 분석 내용..." class="inline-review-desc"/>
                     </ui:VisualElement>
 
-                    <!-- 3. 핵심 통계 2x2 그리드 -->
+                    <!-- 3. 2x2 통계 그리드 -->
                     <ui:VisualElement class="inline-stats-grid">
                         <ui:VisualElement class="inline-stats-row">
                             <ui:VisualElement class="inline-stat-chip">
                                 <ui:Label name="stat-label-difficulty" text="난이도" class="inline-chip-label"/>
                                 <ui:Label name="stat-difficulty" text="중 (보통)" class="inline-chip-value"/>
                             </ui:VisualElement>
-                            <ui:VisualElement class="inline-stat-chip" style="margin-left: 6px;">
+                            <ui:VisualElement class="inline-stat-chip inline-stat-chip--right">
                                 <ui:Label name="stat-label-turns" text="소요 턴수" class="inline-chip-label"/>
                                 <ui:Label name="stat-turns" text="1 턴" class="inline-chip-value"/>
                             </ui:VisualElement>
                         </ui:VisualElement>
-                        <ui:VisualElement class="inline-stats-row" style="margin-top: 5px;">
+                        <ui:VisualElement class="inline-stats-row inline-stats-row--bottom">
                             <ui:VisualElement class="inline-stat-chip">
-                                <ui:Label name="stat-label-captures" text="처치 기물" class="inline-chip-label"/>
+                                <ui:Label name="stat-label-captures" text="처치한 적 기물" class="inline-chip-label"/>
                                 <ui:Label name="stat-captures" text="0 개" class="inline-chip-value"/>
                             </ui:VisualElement>
-                            <ui:VisualElement class="inline-stat-chip" style="margin-left: 6px;">
-                                <ui:Label name="stat-label-summons" text="소환 기물" class="inline-chip-label"/>
+                            <ui:VisualElement class="inline-stat-chip inline-stat-chip--right">
+                                <ui:Label name="stat-label-summons" text="소환한 아군 기물" class="inline-chip-label"/>
                                 <ui:Label name="stat-summons" text="0 개" class="inline-chip-value"/>
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
 
-                    <!-- 4. 액션 버튼 행 (새 게임 시작하기, 메인 메뉴로) -->
+                    <!-- 4. 액션 버튼 행 -->
                     <ui:VisualElement class="inline-actions-row">
-                        <ui:VisualElement class="menu-btn-wrapper inline-btn-wrapper">
-                            <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-primary"/>
-                            <ui:Button name="btn-modal-restart" text="새 게임 시작하기" class="modal-btn modal-btn-primary inline-action-btn"/>
-                        </ui:VisualElement>
-                        <ui:VisualElement class="menu-btn-wrapper inline-btn-wrapper" style="margin-left: 8px;">
-                            <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-secondary"/>
-                            <ui:Button name="btn-modal-menu" text="메인 메뉴로" class="modal-btn modal-btn-secondary inline-action-btn"/>
-                        </ui:VisualElement>
+                        <ui:Button name="btn-modal-restart" class="brush-btn inline-action-btn inline-btn-primary">
+                            <ui:VisualElement name="btn-modal-restart-bg" class="bg-img-layer bg-img-brush" picking-mode="Ignore"/>
+                            <ui:Label name="btn-modal-restart-label" text="새 게임 시작하기" class="brush-btn-text inline-btn-primary-text" picking-mode="Ignore"/>
+                        </ui:Button>
+                        <ui:Button name="btn-modal-menu" text="메인 메뉴로" class="inline-action-btn inline-btn-secondary"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- 3. 모달 오버레이 레이어 (화면 전체를 가리는 풀스크린 팝업) -->
-        <!-- 게임 규칙 안내 모달 -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+        <!-- 3. 모달 오버레이 (규칙 안내 / 일시정지 / 광고 로딩)       -->
+        <!-- ═══════════════════════════════════════════════════════ -->
+
+        <!-- 게임 규칙 안내 모달 (수묵 두루마리) -->
         <ui:VisualElement name="rule-guide-modal" class="modal-overlay" style="display: none;">
-            <ui:VisualElement class="modal-card-wrapper">
-                <ui:VisualElement class="modal-card-shadow"/>
-                <ui:VisualElement class="modal-card rule-modal-card">
-                    <ui:Label name="rule-modal-title" text="게임 규칙 안내" class="modal-title modal-title--win" style="margin-bottom: 14px;"/>
+            <ui:VisualElement class="sumi-modal-card rule-modal-card">
+                <ui:VisualElement class="sumi-modal-header">
+                    <ui:VisualElement name="rule-header-bg" class="bg-img-layer bg-img-modal-header" picking-mode="Ignore"/>
+                    <ui:VisualElement class="sumi-modal-header-left">
+                        <ui:Label text="規" class="modal-seal-badge"/>
+                        <ui:Label name="rule-modal-title" text="게임 규칙 안내" class="sumi-modal-title"/>
+                    </ui:VisualElement>
+                    <ui:Label text="將 棋" class="sumi-modal-stamp"/>
+                </ui:VisualElement>
+
+                <ui:VisualElement class="sumi-modal-body rule-modal-body">
+                    <ui:VisualElement name="rule-body-bg" class="bg-img-layer bg-img-panel-subtle" picking-mode="Ignore"/>
                     <ui:ScrollView class="rule-scroll-view">
                         <ui:VisualElement class="rule-item">
                             <ui:Label name="rule-1-title" text="1. 턴 순서 및 자원 (Cost)" class="rule-item-title"/>
@@ -247,77 +406,61 @@
                             <ui:Label name="rule-5-desc" text="• 기물을 이동하지 않고 [한 수 쉼] 버튼을 눌러 턴을 상대에게 넘길 수 있습니다.&#10;• 단, 장군(Check) 상태에서는 쉴 수 없습니다." class="rule-item-desc"/>
                         </ui:VisualElement>
                     </ui:ScrollView>
-                    <ui:VisualElement class="menu-btn-wrapper" style="width: 100%; height: 67px;">
-                        <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-primary"/>
-                        <ui:Button name="btn-close-rules" text="확인" class="modal-btn modal-btn-primary"/>
-                    </ui:VisualElement>
+
+                    <ui:Button name="btn-close-rules" class="brush-btn modal-primary-btn">
+                        <ui:VisualElement name="btn-close-rules-bg" class="bg-img-layer bg-img-brush" picking-mode="Ignore"/>
+                        <ui:Label name="btn-close-rules-label" text="확인" class="brush-btn-text modal-primary-btn-text" picking-mode="Ignore"/>
+                    </ui:Button>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- 일시정지 모달 -->
+        <!-- 일시정지 모달 (수묵 두루마리) -->
         <ui:VisualElement name="pause-modal" class="modal-overlay" style="display: none;">
-            <ui:VisualElement class="modal-card-wrapper" style="width: 500px;">
-                <ui:VisualElement class="modal-card-shadow"/>
-                <ui:VisualElement class="modal-card pause-modal-card">
-                    <ui:Label name="pause-modal-title" text="일시정지" class="modal-title" style="margin-bottom: 24px; text-align: center;"/>
-                    
-                    <ui:VisualElement class="menu-btn-wrapper" style="margin-bottom: 12px; width: 100%; height: 60px;">
-                        <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-primary"/>
-                        <ui:Button name="btn-continue" text="계속하기" class="modal-btn modal-btn-primary"/>
+            <ui:VisualElement class="sumi-modal-card pause-modal-card">
+                <ui:VisualElement class="sumi-modal-header">
+                    <ui:VisualElement name="pause-header-bg" class="bg-img-layer bg-img-modal-header" picking-mode="Ignore"/>
+                    <ui:VisualElement class="sumi-modal-header-left">
+                        <ui:Label text="停" class="modal-seal-badge"/>
+                        <ui:Label name="pause-modal-title" text="일시정지" class="sumi-modal-title"/>
                     </ui:VisualElement>
+                    <ui:Label text="將 棋" class="sumi-modal-stamp"/>
+                </ui:VisualElement>
 
-                    <ui:VisualElement class="menu-btn-wrapper" style="margin-bottom: 12px; width: 100%; height: 60px;">
-                        <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-secondary"/>
-                        <ui:Button name="btn-difficulty" text="난이도: 중" class="modal-btn modal-btn-secondary btn-difficulty"/>
-                    </ui:VisualElement>
+                <ui:VisualElement class="sumi-modal-body pause-modal-body">
+                    <ui:VisualElement name="pause-body-bg" class="bg-img-layer bg-img-panel-subtle" picking-mode="Ignore"/>
 
-                    <ui:VisualElement class="menu-btn-wrapper" style="margin-bottom: 12px; width: 100%; height: 60px;">
-                        <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-secondary"/>
-                        <ui:Button name="btn-header-haptic" text="진동" class="modal-btn modal-btn-secondary btn-haptic"/>
-                    </ui:VisualElement>
+                    <ui:Button name="btn-continue" class="brush-btn modal-primary-btn pause-btn-gap">
+                        <ui:VisualElement name="btn-continue-bg" class="bg-img-layer bg-img-brush" picking-mode="Ignore"/>
+                        <ui:Label name="btn-continue-label" text="계속하기" class="brush-btn-text modal-primary-btn-text" picking-mode="Ignore"/>
+                    </ui:Button>
 
-                    <ui:VisualElement class="menu-btn-wrapper" style="margin-bottom: 12px; width: 100%; height: 60px;">
-                        <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-secondary"/>
-                        <ui:Button name="btn-header-language" text="KO" class="modal-btn modal-btn-secondary btn-language"/>
-                    </ui:VisualElement>
+                    <ui:Button name="btn-difficulty" text="난이도: 중 (보통) · 수묵정석" class="pause-menu-btn pause-btn-gap"/>
+                    <ui:Button name="btn-header-haptic" text="햅틱: 켜짐" class="pause-menu-btn pause-btn-gap"/>
+                    <ui:Button name="btn-header-language" text="한국어" class="pause-menu-btn pause-btn-gap"/>
+                    <ui:Button name="btn-new-game" text="재시작" class="pause-menu-btn pause-menu-btn--accent pause-btn-gap"/>
+                    <ui:Button name="btn-goto-menu" text="메뉴" class="pause-menu-btn pause-menu-btn--danger"/>
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
 
-                    <ui:VisualElement class="menu-btn-wrapper" style="margin-bottom: 12px; width: 100%; height: 60px;">
-                        <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-secondary"/>
-                        <ui:Button name="btn-new-game" text="재시작" class="modal-btn modal-btn-secondary"/>
+        <!-- 광고 로딩 오버레이 (_18 ~ _21 계절 수묵 로딩 카드) -->
+        <ui:VisualElement name="ad-loading-overlay" class="modal-overlay ad-loading-overlay" style="display: none;">
+            <ui:VisualElement name="ad-loading-card" class="ad-loading-card">
+                <ui:VisualElement name="ad-loading-bg" class="bg-img-layer bg-img-ad-loading" picking-mode="Ignore"/>
+                <ui:VisualElement class="ad-loading-content">
+                    <ui:VisualElement class="ad-spinner-box">
+                        <ui:VisualElement name="ad-spinner-track" class="ad-spinner-track"/>
+                        <ui:VisualElement name="ad-spinner-arc" class="ad-spinner-arc"/>
+                        <ui:Label name="ad-spinner-hanja" text="墨" class="ad-spinner-hanja"/>
                     </ui:VisualElement>
-                    
-                    <ui:VisualElement class="menu-btn-wrapper" style="width: 100%; height: 60px;">
-                        <ui:VisualElement class="modal-btn-shadow modal-btn-shadow-secondary"/>
-                        <ui:Button name="btn-goto-menu" text="메뉴" class="modal-btn modal-btn-secondary btn-menu"/>
+                    <ui:Label name="ad-loading-text" text="광고&#10;로딩 중..." class="ad-loading-text"/>
+                    <ui:VisualElement name="ad-loading-pill" class="ad-loading-pill">
+                        <ui:Label name="ad-loading-sub" text="수묵정석 찬스 · 잠시 기다려 주세요" class="ad-loading-sub"/>
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
         </ui:VisualElement>
 
-        <!-- 광고 로딩 오버레이 (클릭 차단 및 배너) -->
-        <ui:VisualElement name="ad-loading-overlay" class="modal-overlay" style="display: none; background-color: transparent;">
-            <ui:VisualElement class="callout-banner callout-banner--visible">
-                <ui:VisualElement class="callout-card-frame">
-                    <ui:Label name="ad-loading-text" text="광고 로딩중..." class="callout-subtitle" style="font-size: 32px; padding: 20px; text-align: center; white-space: normal;"/>
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
-
-        <!-- 광고 시청 모달 (AdMob 시뮬레이터 / 연출) -->
-        <ui:VisualElement name="ad-view-modal" class="modal-overlay" style="display: none;">
-            <ui:VisualElement class="modal-card-wrapper" style="width: 85%; max-width: 480px;">
-                <ui:VisualElement class="modal-card-shadow"/>
-                <ui:VisualElement class="modal-card ad-modal-card" style="align-items: center; padding: 24px 16px;">
-                    <ui:Label text="Google AdMob" class="ad-modal-badge"/>
-                    <ui:Label name="ad-modal-title" text="보상형 광고 재생 중..." class="modal-title" style="font-size: 26px; margin: 12px 0 6px 0; color: rgb(30, 41, 59);"/>
-                    <ui:Label name="ad-modal-desc" text="광고 시청 완료 시 적 기물(왕/사 제외)을 파괴할 수 있습니다." class="modal-desc" style="font-size: 16px; margin-bottom: 20px; color: rgb(100, 116, 139);"/>
-                    <ui:VisualElement class="ad-progress-bar-bg" style="width: 90%; height: 12px; background-color: rgb(226, 232, 240); border-radius: 6px; overflow: hidden; margin-bottom: 12px;">
-                        <ui:VisualElement name="ad-progress-bar-fill" class="ad-progress-bar-fill" style="width: 0%; height: 100%; background-color: rgb(245, 158, 11); border-radius: 6px;"/>
-                    </ui:VisualElement>
-                    <ui:Label name="ad-modal-status" text="광고를 불러오는 중..." style="font-size: 15px; color: rgb(217, 119, 6); -unity-font-style: bold;"/>
-                </ui:VisualElement>
-            </ui:VisualElement>
-        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

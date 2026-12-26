@@ -1,110 +1,233 @@
-/* ============================================================
-   장기 덱빌딩 디펜스 - 3D 섀도우 엘리먼트 레이어링 테마
-   (모든 UI에 piece-shadow와 동일한 전용 섀도우 엘리먼트 적용)
-   ============================================================ */
+/* =====================================================================
+   장기 아케이드 - 수묵 사계절 화첩 (Sumi-e 4-Season Theme)
+   docs/design (_1 ~ _25) 확정 디자인 반영
+   ===================================================================== */
 
 /* ════════════════════════════════════════════════════════════ */
-/* 0. 테마 색상 변수 (CSS Custom Properties) */
+/* 0. 사계절 테마 색상 변수 (CSS Custom Properties)               */
 /* ════════════════════════════════════════════════════════════ */
 
 :root {
-    --theme-primary: rgb(29, 116, 178);
-    --theme-primary-dark: rgb(21, 88, 140);
-    --theme-primary-light: rgb(70, 148, 208);
-    --theme-primary-bg: rgb(242, 247, 252);
-    --theme-primary-tint: rgb(224, 238, 248);
-    --theme-primary-border: rgb(165, 202, 230);
-    --theme-primary-hover: rgba(29, 116, 178, 0.12);
-    --theme-primary-move: rgba(29, 116, 178, 0.28);
-    --theme-primary-move-hover: rgba(29, 116, 178, 0.55);
-    --theme-screen-bg: rgb(246, 248, 251);
-    --theme-board-bg: #EDF3F8;
-    --theme-board-border: rgb(29, 116, 178);
-    --theme-board-shadow: rgb(21, 88, 140);
-    --theme-board-line: rgb(75, 122, 162);
+    /* 기본값: 중(보통) · 수묵정석 */
+    --theme-screen-bg: rgb(247, 242, 232);          /* #F7F2E8 */
+    --theme-menu-bg: rgb(254, 249, 241);            /* #FEF9F1 */
+    --theme-panel-bg: rgba(255, 255, 255, 0.82);
+    --theme-panel-solid: rgb(255, 255, 255);
+    --theme-panel-border: rgb(195, 199, 205);       /* #C3C7CD */
+    --theme-primary: rgb(19, 51, 75);               /* #13334B */
+    --theme-primary-dark: rgb(12, 34, 52);
+    --theme-primary-soft: rgba(19, 51, 75, 0.08);
+    --theme-primary-border: rgba(19, 51, 75, 0.42);
+    --theme-seal-bg: rgb(19, 51, 75);
+    --theme-accent-text: rgb(19, 51, 75);
+    --theme-board-veil: rgba(254, 249, 241, 0.25);
+    --theme-board-border: rgb(195, 199, 205);
+    --theme-hint-ring: rgb(19, 51, 75);
+    --theme-hint-ring-soft: rgba(19, 51, 75, 0.16);
+    --theme-hint-dot: rgba(19, 51, 75, 0.90);
+    --theme-hint-dot-halo: rgba(19, 51, 75, 0.22);
+    --theme-callout-bg: rgba(254, 249, 241, 0.95);
+    --theme-callout-border: rgb(19, 51, 75);
+    --theme-result-bg: rgba(255, 255, 255, 0.92);
+    --theme-reason-bg: rgba(248, 243, 236, 0.88);
+    --theme-ad-card-bg: rgb(254, 249, 241);
+    --theme-ad-card-border: rgb(74, 74, 72);
+    --theme-ad-track: rgb(210, 206, 198);
+    --theme-ad-arc: rgb(19, 51, 75);
+    --theme-ad-text: rgb(19, 51, 75);
+    --theme-ad-pill-bg: rgba(255, 255, 255, 0.88);
+    --theme-ad-pill-border: rgba(19, 51, 75, 0.35);
+    --theme-pause-btn-bg: rgba(248, 243, 236, 0.95);
+    --theme-pause-btn-hover: rgb(242, 237, 230);
+    --theme-pause-header-bg: rgb(255, 255, 255);
+    --theme-toast-cho-border: rgb(138, 155, 168);
+    --theme-toast-cho-text: rgb(35, 55, 71);
+    --theme-toast-cho-badge-bg: rgb(44, 68, 87);
+    --theme-toast-cho-badge-text: rgb(250, 247, 240);
+    --theme-toast-han-border: rgb(175, 140, 140);
+    --theme-toast-han-text: rgb(89, 43, 44);
+    --theme-toast-han-badge-bg: rgb(115, 57, 59);
+    --theme-toast-han-badge-text: rgb(250, 247, 240);
 
-    /* 🔴 적 AI (漢 / Han) 고유 테마 컬러 - 고급스러운 매트 루비 버건디 */
-    --theme-han-primary: rgb(186, 52, 52);
-    --theme-han-dark: rgb(146, 36, 36);
-    --theme-han-light: rgb(212, 78, 78);
-    --theme-han-bg: rgb(253, 246, 246);
-    --theme-han-tint: rgb(248, 230, 230);
-    --theme-han-border: rgb(232, 185, 185);
+    /* 漢(적 AI) 공통 주홍·적갈 인장 컬러 */
+    --han-primary: rgb(92, 24, 26);                 /* #5C181A */
+    --han-crimson: rgb(185, 28, 28);                /* #B91C1C */
+    --han-check-border: rgb(139, 46, 46);           /* #8B2E2E */
+    --han-card-border: rgba(92, 24, 26, 0.38);
+    --ink-text: rgb(29, 28, 23);                    /* #1D1C17 */
+    --ink-subtext: rgb(66, 71, 77);                 /* #42474D */
+    --gold-accent: rgb(196, 139, 40);               /* #C48B28 */
+    --gold-soft: rgba(196, 139, 40, 0.16);
+    --king-text: rgb(255, 230, 184);                /* #FFE6B8 */
 }
 
-/* 🟢 난이도 1: 하 (입문) - 고급 매트 에메랄드 그린 */
+/* 1. 하 (입문) · 청산초입 (봄) */
 .theme-diff-easy {
-    --theme-primary: rgb(21, 115, 85);
-    --theme-primary-dark: rgb(15, 88, 65);
-    --theme-primary-light: rgb(45, 150, 115);
-    --theme-primary-bg: rgb(242, 248, 245);
-    --theme-primary-tint: rgb(225, 240, 233);
-    --theme-primary-border: rgb(150, 205, 180);
-    --theme-primary-hover: rgba(21, 115, 85, 0.12);
-    --theme-primary-move: rgba(21, 115, 85, 0.28);
-    --theme-primary-move-hover: rgba(21, 115, 85, 0.55);
-    --theme-screen-bg: rgb(246, 250, 248);
-    --theme-board-bg: #EEF5F1;
-    --theme-board-border: rgb(21, 115, 85);
-    --theme-board-shadow: rgb(15, 88, 65);
-    --theme-board-line: rgb(55, 115, 90);
+    --theme-screen-bg: rgb(242, 247, 243);          /* #F2F7F3 */
+    --theme-menu-bg: rgb(242, 247, 243);
+    --theme-panel-bg: rgba(247, 251, 248, 0.82);    /* #F7FBF8 */
+    --theme-panel-solid: rgb(247, 251, 248);
+    --theme-panel-border: rgb(183, 206, 192);       /* #B7CEC0 */
+    --theme-primary: rgb(31, 78, 70);               /* #1F4E46 */
+    --theme-primary-dark: rgb(21, 58, 52);
+    --theme-primary-soft: rgba(31, 78, 70, 0.09);
+    --theme-primary-border: rgba(31, 78, 70, 0.42);
+    --theme-seal-bg: rgb(31, 78, 70);
+    --theme-accent-text: rgb(31, 78, 70);
+    --theme-board-veil: rgba(242, 247, 243, 0.28);
+    --theme-board-border: rgb(183, 206, 192);
+    --theme-hint-ring: rgb(31, 78, 70);
+    --theme-hint-ring-soft: rgba(31, 78, 70, 0.16);
+    --theme-hint-dot: rgba(31, 78, 70, 0.90);
+    --theme-hint-dot-halo: rgba(31, 78, 70, 0.22);
+    --theme-callout-bg: rgba(247, 250, 247, 0.95);
+    --theme-callout-border: rgb(31, 78, 70);
+    --theme-result-bg: rgba(247, 251, 248, 0.92);
+    --theme-reason-bg: rgba(242, 247, 243, 0.88);
+    --theme-ad-card-bg: rgb(242, 247, 243);
+    --theme-ad-card-border: rgb(132, 169, 149);     /* #84A995 */
+    --theme-ad-track: rgb(183, 206, 192);
+    --theme-ad-arc: rgb(31, 78, 70);
+    --theme-ad-text: rgb(21, 58, 52);               /* #153A34 */
+    --theme-ad-pill-bg: rgba(247, 251, 248, 0.88);
+    --theme-ad-pill-border: rgba(132, 169, 149, 0.65);
+    --theme-toast-cho-border: rgb(140, 168, 156);
+    --theme-toast-cho-text: rgb(38, 62, 55);
+    --theme-toast-cho-badge-bg: rgb(54, 87, 78);
+    --theme-toast-cho-badge-text: rgb(247, 250, 247);
+    --theme-toast-han-border: rgb(184, 144, 142);
+    --theme-toast-han-text: rgb(94, 46, 46);
+    --theme-toast-han-badge-bg: rgb(122, 66, 66);
+    --theme-toast-han-badge-text: rgb(252, 247, 247);
 }
 
-/* 🔵 난이도 2: 중 (보통) - 선명하고 매트한 클래식 사파이어 블루 (기본값) */
+/* 2. 중 (보통) · 수묵정석 (기본) */
 .theme-diff-normal {
-    --theme-primary: rgb(29, 116, 178);
-    --theme-primary-dark: rgb(21, 88, 140);
-    --theme-primary-light: rgb(70, 148, 208);
-    --theme-primary-bg: rgb(242, 247, 252);
-    --theme-primary-tint: rgb(224, 238, 248);
-    --theme-primary-border: rgb(165, 202, 230);
-    --theme-primary-hover: rgba(29, 116, 178, 0.12);
-    --theme-primary-move: rgba(29, 116, 178, 0.28);
-    --theme-primary-move-hover: rgba(29, 116, 178, 0.55);
-    --theme-screen-bg: rgb(246, 248, 251);
-    --theme-board-bg: #EDF3F8;
-    --theme-board-border: rgb(29, 116, 178);
-    --theme-board-shadow: rgb(21, 88, 140);
-    --theme-board-line: rgb(75, 122, 162);
+    --theme-screen-bg: rgb(247, 242, 232);          /* #F7F2E8 */
+    --theme-menu-bg: rgb(254, 249, 241);            /* #FEF9F1 */
+    --theme-panel-bg: rgba(255, 255, 255, 0.82);
+    --theme-panel-solid: rgb(255, 255, 255);
+    --theme-panel-border: rgb(195, 199, 205);
+    --theme-primary: rgb(19, 51, 75);               /* #13334B */
+    --theme-primary-dark: rgb(12, 34, 52);
+    --theme-primary-soft: rgba(19, 51, 75, 0.08);
+    --theme-primary-border: rgba(19, 51, 75, 0.42);
+    --theme-seal-bg: rgb(19, 51, 75);
+    --theme-accent-text: rgb(19, 51, 75);
+    --theme-board-veil: rgba(254, 249, 241, 0.28);
+    --theme-board-border: rgb(195, 199, 205);
+    --theme-hint-ring: rgb(19, 51, 75);
+    --theme-hint-ring-soft: rgba(19, 51, 75, 0.16);
+    --theme-hint-dot: rgba(19, 51, 75, 0.90);
+    --theme-hint-dot-halo: rgba(19, 51, 75, 0.22);
+    --theme-callout-bg: rgba(254, 249, 241, 0.95);
+    --theme-callout-border: rgb(19, 51, 75);
+    --theme-result-bg: rgba(255, 255, 255, 0.92);
+    --theme-reason-bg: rgba(248, 243, 236, 0.88);
+    --theme-ad-card-bg: rgb(254, 249, 241);
+    --theme-ad-card-border: rgb(74, 74, 72);
+    --theme-ad-track: rgb(210, 206, 198);
+    --theme-ad-arc: rgb(19, 51, 75);
+    --theme-ad-text: rgb(19, 51, 75);
+    --theme-ad-pill-bg: rgba(255, 255, 255, 0.88);
+    --theme-ad-pill-border: rgba(19, 51, 75, 0.35);
+    --theme-pause-btn-bg: rgba(248, 243, 236, 0.95);
+    --theme-pause-btn-hover: rgb(242, 237, 230);
+    --theme-pause-header-bg: rgb(255, 255, 255);
+    --theme-toast-cho-border: rgb(138, 155, 168);
+    --theme-toast-cho-text: rgb(35, 55, 71);
+    --theme-toast-cho-badge-bg: rgb(44, 68, 87);
+    --theme-toast-cho-badge-text: rgb(250, 247, 240);
+    --theme-toast-han-border: rgb(175, 140, 140);
+    --theme-toast-han-text: rgb(89, 43, 44);
+    --theme-toast-han-badge-bg: rgb(115, 57, 59);
+    --theme-toast-han-badge-text: rgb(250, 247, 240);
 }
 
-/* 🟣 난이도 3: 상 (숙련) - 깊이 있고 차분한 딥 매트 로열 바이올렛 */
+/* 3. 상 (숙련) · 추풍낙엽 (가을) */
 .theme-diff-hard {
-    --theme-primary: rgb(112, 44, 168);
-    --theme-primary-dark: rgb(85, 28, 130);
-    --theme-primary-light: rgb(155, 95, 208);
-    --theme-primary-bg: rgb(249, 246, 252);
-    --theme-primary-tint: rgb(240, 232, 248);
-    --theme-primary-border: rgb(210, 185, 232);
-    --theme-primary-hover: rgba(112, 44, 168, 0.12);
-    --theme-primary-move: rgba(112, 44, 168, 0.28);
-    --theme-primary-move-hover: rgba(112, 44, 168, 0.55);
-    --theme-screen-bg: rgb(250, 248, 252);
-    --theme-board-bg: #EFEBF5;
-    --theme-board-border: rgb(112, 44, 168);
-    --theme-board-shadow: rgb(85, 28, 130);
-    --theme-board-line: rgb(125, 78, 165);
+    --theme-screen-bg: rgb(251, 241, 228);          /* #FBF1E4 */
+    --theme-menu-bg: rgb(251, 241, 228);
+    --theme-panel-bg: rgba(255, 247, 236, 0.82);    /* #FFF7EC */
+    --theme-panel-solid: rgb(255, 247, 236);
+    --theme-panel-border: rgb(216, 190, 158);       /* #D8BE9E */
+    --theme-primary: rgb(127, 87, 11);              /* #7F570B */
+    --theme-primary-dark: rgb(92, 52, 18);          /* #5C3412 */
+    --theme-primary-soft: rgba(127, 87, 11, 0.09);
+    --theme-primary-border: rgba(127, 87, 11, 0.45);
+    --theme-seal-bg: rgb(127, 87, 11);
+    --theme-accent-text: rgb(127, 87, 11);
+    --theme-board-veil: rgba(251, 241, 228, 0.28);
+    --theme-board-border: rgb(216, 190, 158);
+    --theme-hint-ring: rgb(127, 87, 11);
+    --theme-hint-ring-soft: rgba(127, 87, 11, 0.16);
+    --theme-hint-dot: rgba(19, 51, 75, 0.90);
+    --theme-hint-dot-halo: rgba(19, 51, 75, 0.22);
+    --theme-callout-bg: rgba(253, 246, 236, 0.95);
+    --theme-callout-border: rgb(127, 87, 11);
+    --theme-result-bg: rgba(255, 247, 236, 0.92);
+    --theme-reason-bg: rgba(251, 241, 228, 0.88);
+    --theme-ad-card-bg: rgb(251, 241, 228);
+    --theme-ad-card-border: rgb(184, 134, 75);      /* #B8864B */
+    --theme-ad-track: rgb(216, 190, 158);
+    --theme-ad-arc: rgb(127, 87, 11);
+    --theme-ad-text: rgb(92, 52, 18);
+    --theme-ad-pill-bg: rgba(255, 247, 236, 0.88);
+    --theme-ad-pill-border: rgba(184, 134, 75, 0.65);
+    --theme-toast-cho-border: rgb(181, 158, 123);
+    --theme-toast-cho-text: rgb(74, 56, 32);
+    --theme-toast-cho-badge-bg: rgb(115, 90, 54);
+    --theme-toast-cho-badge-text: rgb(252, 247, 238);
+    --theme-toast-han-border: rgb(188, 142, 130);
+    --theme-toast-han-text: rgb(99, 49, 40);
+    --theme-toast-han-badge-bg: rgb(133, 68, 56);
+    --theme-toast-han-badge-text: rgb(252, 245, 242);
 }
 
-/* 🌌 난이도 4: 극악 (신) - 미드나잇 건메탈 & 다크 티타늄 테마 */
+/* 4. 극악 (신) · 혈묵수라 (겨울 설산) */
 .theme-diff-hell {
-    --theme-primary: rgb(39, 45, 60);
-    --theme-primary-dark: rgb(21, 25, 36);
-    --theme-primary-light: rgb(79, 88, 110);
-    --theme-primary-bg: rgb(241, 243, 249);
-    --theme-primary-tint: rgb(225, 229, 238);
-    --theme-primary-border: rgb(201, 207, 220);
-    --theme-primary-hover: rgba(39, 45, 60, 0.15);
-    --theme-primary-move: rgba(39, 45, 60, 0.35);
-    --theme-primary-move-hover: rgba(39, 45, 60, 0.65);
-    --theme-screen-bg: rgb(246, 248, 252);
-    --theme-board-bg: rgb(208, 216, 230);
-    --theme-board-border: rgb(45, 55, 75);
-    --theme-board-shadow: rgb(15, 20, 30);
-    --theme-board-line: rgb(55, 68, 90);
+    --theme-screen-bg: rgb(239, 244, 249);          /* #EFF4F9 */
+    --theme-menu-bg: rgb(239, 244, 249);
+    --theme-panel-bg: rgba(248, 251, 254, 0.84);    /* #F8FBFE */
+    --theme-panel-solid: rgb(248, 251, 254);
+    --theme-panel-border: rgb(186, 200, 216);       /* #BAC8D8 */
+    --theme-primary: rgb(39, 65, 92);               /* #27415C */
+    --theme-primary-dark: rgb(20, 32, 46);
+    --theme-primary-soft: rgba(39, 65, 92, 0.09);
+    --theme-primary-border: rgba(39, 65, 92, 0.44);
+    --theme-seal-bg: rgb(139, 30, 30);              /* #8B1E1E */
+    --theme-accent-text: rgb(39, 65, 92);
+    --theme-board-veil: rgba(239, 244, 249, 0.28);
+    --theme-board-border: rgb(186, 200, 216);
+    --theme-hint-ring: rgb(39, 65, 92);
+    --theme-hint-ring-soft: rgba(39, 65, 92, 0.16);
+    --theme-hint-dot: rgba(39, 65, 92, 0.90);
+    --theme-hint-dot-halo: rgba(39, 65, 92, 0.22);
+    --theme-callout-bg: rgba(248, 251, 254, 0.95);
+    --theme-callout-border: rgb(39, 65, 92);
+    --theme-result-bg: rgba(248, 251, 254, 0.92);
+    --theme-reason-bg: rgba(239, 244, 249, 0.88);
+    --theme-ad-card-bg: rgb(239, 244, 249);
+    --theme-ad-card-border: rgb(143, 168, 194);     /* #8FA8C2 */
+    --theme-ad-track: rgb(186, 200, 216);
+    --theme-ad-arc: rgb(139, 30, 30);
+    --theme-ad-text: rgb(30, 58, 95);               /* #1E3A5F */
+    --theme-ad-pill-bg: rgba(248, 251, 254, 0.88);
+    --theme-ad-pill-border: rgba(139, 30, 30, 0.35);
+    --theme-pause-btn-bg: rgba(239, 244, 249, 0.95);
+    --theme-pause-btn-hover: rgb(228, 236, 245);
+    --theme-pause-header-bg: rgb(248, 251, 254);
+    --theme-toast-cho-border: rgb(141, 159, 176);
+    --theme-toast-cho-text: rgb(35, 53, 72);
+    --theme-toast-cho-badge-bg: rgb(46, 68, 92);
+    --theme-toast-cho-badge-text: rgb(244, 247, 250);
+    --theme-toast-han-border: rgb(176, 138, 140);
+    --theme-toast-han-text: rgb(92, 40, 42);
+    --theme-toast-han-badge-bg: rgb(117, 52, 54);
+    --theme-toast-han-badge-text: rgb(251, 245, 245);
 }
 
-/* ── 최상위 루트 컨테이너 및 폰트 설정 (가평한석봉체 Regular) ── */
+/* ── 전역 리셋 및 가평한석봉체 ── */
 * {
     margin: 0;
     padding: 0;
@@ -118,546 +241,983 @@ Label, Button, TextField {
 }
 
 .root-container {
+    position: relative;
+    overflow: hidden;
     flex-grow: 1;
     width: 100%;
     height: 100%;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     background-color: var(--theme-screen-bg);
-    padding: 0;
+    padding: 18px 20px;
+    transition-property: background-color;
+    transition-duration: 0.25s;
 }
 
 .screen-container {
     width: 100%;
+    max-width: 1040px;
     height: 100%;
+    position: relative;
 }
 
-/* ══════════════════════════════════════════ */
-/* 1. 메인 메뉴 화면 (Main Menu Styles) */
-/* ══════════════════════════════════════════ */
+/* ── 공통 이미지 배경 레이어 & 패널 프레임 ── */
+.bg-img-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.bg-img-stretch {
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.94;
+}
+
+.bg-img-header {
+    opacity: 0.48;
+}
+
+.menu-header .bg-img-header {
+    opacity: 0.75;
+}
+
+.bg-img-strip {
+    opacity: 0.45;
+}
+
+.bg-img-panel {
+    opacity: 0.36;
+}
+
+.bg-img-panel-subtle {
+    opacity: 0.25;
+}
+
+.bg-img-modal-header {
+    opacity: 0.72;
+}
+
+.bg-img-callout {
+    opacity: 0.50;
+}
+
+.bg-img-result {
+    opacity: 0.36;
+}
+
+.bg-img-ad-loading {
+    opacity: 1;
+}
+
+.bg-img-brush {
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.96;
+}
+
+.bg-img-brush-wide {
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.96;
+}
+
+.sumi-panel {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--theme-panel-bg);
+    border-color: var(--theme-panel-border);
+    border-width: 2px;
+    border-radius: 10px;
+    transition-property: background-color, border-color;
+    transition-duration: 0.2s, 0.2s;
+}
+
+.theme-seal {
+    background-color: var(--theme-seal-bg);
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    border-radius: 7px;
+}
+
+/* ════════════════════════════════════════════════════════════ */
+/* 1. 메인 메뉴 화면 (_17 수묵 사계절 화첩)                       */
+/* ════════════════════════════════════════════════════════════ */
 
 .main-menu-screen {
-    align-items: center;
-    justify-content: space-around;
-    padding: 36px 20px;
-    background-color: var(--theme-screen-bg);
-}
-
-.menu-title-area {
-    align-items: center;
-    margin-bottom: 16px;
-}
-
-.menu-title-hanja {
-    font-size: 72px;
-    color: var(--theme-primary);
-    -unity-font-style: bold;
-    letter-spacing: 22px;
-    margin-bottom: -4px;
-}
-
-.menu-title-korean {
-    font-size: 34px;
-    color: rgb(30, 41, 59);
-    -unity-font-style: bold;
-    letter-spacing: 2px;
-    margin-bottom: 6px;
-}
-
-.menu-subtitle {
-    font-size: 16px;
-    color: rgb(100, 116, 139);
-    -unity-font-style: bold;
-}
-
-/* ── 난이도 선택 영역 ── */
-.difficulty-section {
-    width: 100%;
-    max-width: 580px;
-    align-items: center;
-    margin-bottom: 16px;
-}
-
-.section-title {
-    font-size: 20px;
-    color: rgb(51, 65, 85);
-    -unity-font-style: bold;
-    margin-bottom: 12px;
-}
-
-.difficulty-grid {
-    width: 100%;
-    flex-direction: row;
-    flex-wrap: wrap;
+    flex-direction: column;
     justify-content: space-between;
+    background-color: var(--theme-menu-bg);
+    transition-property: background-color;
+    transition-duration: 0.25s;
 }
 
-.diff-card-wrapper {
-    position: relative;
+/* ── 메인 메뉴 상단 헤더 ── */
+.menu-header {
     width: 100%;
-    height: 96px;
-    margin-bottom: 12px;
-}
-
-.diff-card-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 5px;
-    border-radius: 14px;
-    background-color: rgb(203, 213, 225);
-    border-width: 0;
-}
-
-.diff-card-wrapper--selected .diff-card-shadow {
-    background-color: var(--theme-primary-dark);
-}
-
-.diff-card {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 2px;
-    border-radius: 14px;
-    padding: 12px 14px;
-    justify-content: space-evenly;
+    height: 92px;
+    flex-shrink: 0;
     flex-direction: row;
     align-items: center;
-    transition-property: translate, border-color, background-color;
-    transition-duration: 0.1s, 0.1s, 0.1s;
+    justify-content: space-between;
+    padding: 0 22px;
+    margin-bottom: 18px;
 }
 
-.diff-card:hover {
-    background-color: var(--theme-primary-bg);
-    border-color: var(--theme-primary-light);
-    translate: 0 -2px;
-}
-
-.diff-card-wrapper--selected .diff-card {
-    background-color: var(--theme-primary-tint);
-    border-color: var(--theme-primary);
-    border-width: 2px;
-}
-
-.diff-card-title {
-    font-size: 25px;
-    -unity-font-style: bold;
-    margin-bottom: 4px;
-    align-self: center;
-}
-
-.diff-title-easy {
-    color: rgb(21, 115, 85);
-}
-
-.diff-title-normal {
-    color: rgb(29, 116, 178);
-}
-
-.diff-title-hard {
-    color: rgb(112, 44, 168);
-}
-
-.diff-title-hell {
-    color: rgb(39, 45, 60);
-}
-
-.diff-card-desc {
-    font-size: 21px;
-    color: rgb(100, 116, 139);
-    -unity-text-align: middle-center;
-}
-
-/* ── 메인 액션 버튼 ── */
-.menu-action-area {
-    width: 100%;
-    max-width: 480px;
+.menu-header-left {
+    flex-direction: row;
     align-items: center;
+    flex-shrink: 1;
 }
 
-.menu-btn-wrapper {
-    position: relative;
-    width: 100%;
-    height: 82px;
-    margin: 6px 0;
-}
-
-.menu-btn-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 6px;
-    border-radius: 16px;
-    border-width: 0;
-}
-
-.menu-btn-shadow-start {
-    background-color: var(--theme-primary-dark);
-}
-
-.menu-btn-shadow-rules {
-    background-color: rgb(203, 213, 225);
-}
-
-.menu-btn-shadow-language {
-    background-color: rgb(203, 213, 225);
-}
-
-.menu-btn {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    padding: 14px 0;
+.menu-seal-square {
+    width: 54px;
+    height: 54px;
     font-size: 30px;
+    margin-right: 14px;
+}
+
+.menu-header-subtitle {
+    font-size: 27px;
+    color: var(--ink-text);
     -unity-font-style: bold;
-    border-radius: 16px;
+}
+
+.menu-header-right {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.util-img-btn {
+    position: relative;
+    height: 58px;
+    padding: 0 22px;
+    border-radius: 10px;
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: var(--theme-pause-header-bg);
+    background-image: none;
+    align-items: center;
+    justify-content: center;
     margin: 0;
-    -unity-text-align: middle-center;
-    transition-property: translate;
+    transition-property: scale;
     transition-duration: 0.08s;
 }
 
-.menu-btn-start {
-    background-color: var(--theme-primary);
-    border-color: var(--theme-primary-light);
-    border-width: 2px;
-    color: rgb(255, 255, 255);
+.util-img-btn .bg-img-stretch {
+    border-radius: 10px;
 }
 
-.menu-btn-start:hover {
-    background-color: var(--theme-primary-dark);
-    translate: 0 -2px;
+.util-img-btn:hover,
+.util-img-btn:hover:enabled {
+    background-color: var(--theme-pause-header-bg);
+    border-color: rgba(0, 0, 0, 0);
+    scale: 1.03 1.03;
 }
 
-.menu-btn-start:active {
-    translate: 0 4px;
+.util-img-btn:active,
+.util-img-btn:active:enabled {
+    background-color: var(--theme-pause-header-bg);
+    border-color: rgba(0, 0, 0, 0);
+    scale: 0.96 0.96;
 }
 
-.menu-btn-rules {
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 2px;
-    color: rgb(51, 65, 85);
+.util-img-btn:focus,
+.util-img-btn:focus:enabled {
+    background-color: var(--theme-pause-header-bg);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.util-btn-haptic {
+    margin-right: 12px;
+    min-width: 185px;
+}
+
+.util-btn-lang {
+    min-width: 200px;
+    padding: 0 22px 0 30px;
+    border-width: 1.5px;
+    border-color: rgba(195, 199, 205, 0.75);
+}
+
+.util-btn-text {
     font-size: 24px;
-}
-
-.menu-btn-rules:hover {
-    background-color: var(--theme-primary-bg);
-    border-color: var(--theme-primary-light);
-    translate: 0 -2px;
-}
-
-.menu-btn-rules:active {
-    translate: 0 4px;
-}
-
-.menu-btn-shadow-haptic {
-    background-color: rgb(203, 213, 225);
-}
-
-.menu-btn-haptic {
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 2px;
-    color: rgb(51, 65, 85);
-    font-size: 21px;
-}
-
-.menu-btn-haptic:hover {
-    background-color: var(--theme-primary-bg);
-    border-color: var(--theme-primary-light);
-    translate: 0 -2px;
-}
-
-.menu-btn-haptic:active {
-    translate: 0 4px;
-}
-
-.menu-btn-language {
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 2px;
-    color: rgb(51, 65, 85);
-    font-size: 21px;
-}
-
-.menu-btn-language:hover {
-    background-color: var(--theme-primary-bg);
-    border-color: var(--theme-primary-light);
-    translate: 0 -2px;
-}
-
-.menu-btn-language:active {
-    translate: 0 4px;
-}
-
-/* ══════════════════════════════════════════ */
-/* 2. 인게임 플레이 화면 (Game Play Styles) */
-/* ══════════════════════════════════════════ */
-
-.game-play-screen {
-    align-items: center;
-    justify-content: space-between;
-    padding: 16px 20px;
-    margin: 0;
-}
-
-/* ── 헤더 영역 ── */
-.header {
-    width: 100%;
-    max-width: 1020px;
-    align-items: center;
-    margin-bottom: 30px;
-    flex-shrink: 0;
-}
-
-.header-top-wrapper {
-    position: relative;
-    width: 100%;
-    margin-bottom: 2px;
-}
-
-.header-top-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 4px;
-    border-radius: 14px;
-    background-color: rgb(203, 213, 225);
-    border-width: 0;
-}
-
-.header-top {
-    position: relative;
-    height: 75px;
-    width: 100%;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 2px;
-    border-radius: 14px;
-    padding: 8px 14px;
-}
-
-.header-buttons {
-    height: 100%;
-    flex-direction: row;
-    font-size: 21px;
-    align-items: stretch;
-}
-
-.game-title {
-    font-size: 24px;
-    color: rgb(30, 41, 59);
     -unity-font-style: bold;
-    letter-spacing: 2px;
+    -unity-text-align: middle-center;
 }
 
-/* ── 일시정지 버튼 ── */
-.pause-button-container {
-    position: relative;
-    top: 0;
+.util-btn-text--primary {
+    color: var(--theme-primary);
 }
 
-.pause-btn {
-    width: auto;
-    padding: 0 16px;
-    height: 100%;
-    border-radius: 12px;
-    font-size: 24px;
-    color: rgb(51, 65, 85);
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 2px;
-    justify-content: center;
-    align-items: center;
-    transition-property: scale, background-color;
-    transition-duration: 0.1s, 0.1s;
-    margin: 0;
+.util-btn-text--han {
+    color: var(--han-primary);
 }
 
-.pause-btn:hover {
-    background-color: rgb(241, 245, 249);
-    scale: 1.05;
-}
-
-.pause-btn:active {
-    scale: 0.95;
-}
-
-/* ── 일시정지 모달 카드 ── */
-.pause-modal-card {
-    padding: 24px;
-    align-items: center;
-}
-
-/* (Turn-info 텍스트 제거됨 - 보드 색상으로 턴 구분) */
-
-/* ── 플레이어 / AI 패널 ── */
-.player-panel-wrapper {
-    position: relative;
+/* ── 메인 메뉴 중앙 콘텐츠 ── */
+.menu-main-content {
+    flex-grow: 1;
+    flex-shrink: 1;
+    flex-direction: column;
+    justify-content: flex-start;
     width: 100%;
-    height: 210px;
-    max-width: 1020px;
-    margin: 3px 0;
+}
+
+/* ── 동적 사계절 히어로 카드 ── */
+.hero-card {
+    width: 100%;
+    flex-direction: column;
+    background-color: var(--theme-panel-solid);
+    margin-bottom: 20px;
     flex-shrink: 0;
 }
 
-.player-panel-shadow {
+.hero-artwork-box {
+    position: relative;
+    width: 100%;
+    height: 440px;
+    overflow: hidden;
+    background-color: rgb(242, 237, 230);
+}
+
+.hero-artwork-img {
+    opacity: 0.92;
+}
+
+.hero-artwork-scrim {
     position: absolute;
     left: 0;
-    top: 0;
     right: 0;
     bottom: 0;
-    translate: 0 6px;
-    border-radius: 16px;
-    border-width: 0;
+    height: 64px;
+    background-color: rgba(29, 28, 23, 0.08);
 }
 
-.han-panel-shadow {
-    background-color: var(--theme-han-primary);
-}
-
-.cho-panel-shadow {
-    background-color: var(--theme-primary);
-}
-
-.player-panel {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background-color: rgb(255, 255, 255);
-    border-radius: 16px;
-    border-width: 2px;
-    padding: 8px 12px;
-}
-
-.han-panel {
-    border-color: var(--theme-han-border);
-}
-
-.cho-panel {
-    border-color: var(--theme-primary-border);
-}
-
-.panel-status-row {
-    position: relative;
+.hero-season-badge {
+    position: absolute;
+    top: 20px;
+    left: 20px;
     flex-direction: row;
-    justify-content: space-between;
     align-items: center;
-    height: 50px;
+    padding: 8px 18px 8px 10px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.94);
+    border-width: 1.5px;
+    border-color: rgba(195, 199, 205, 0.8);
+}
+
+.hero-season-hanja {
+    width: 36px;
+    height: 36px;
+    font-size: 21px;
+    border-radius: 5px;
+    margin-right: 10px;
+}
+
+.hero-season-label {
+    font-size: 24px;
+    color: var(--theme-accent-text);
+    -unity-font-style: bold;
+}
+
+.hero-stamp-badge {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    flex-direction: row;
+    align-items: center;
+    padding: 8px 18px;
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.92);
+    border-width: 1.5px;
+    border-color: rgba(195, 199, 205, 0.7);
+}
+
+.hero-stamp-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    background-color: var(--han-primary);
+    margin-right: 10px;
+}
+
+.hero-stamp-text {
+    font-size: 23px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+    letter-spacing: 4px;
+}
+
+.hero-title-strip {
+    position: relative;
+    overflow: hidden;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 26px;
+    border-top-width: 2px;
+    border-top-color: var(--theme-panel-border);
+    background-color: var(--theme-panel-solid);
+}
+
+.hero-title-col {
+    flex-direction: column;
+    flex-shrink: 1;
+}
+
+.hero-title-main {
+    font-size: 54px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+    margin-bottom: 4px;
+}
+
+.hero-title-desc {
+    font-size: 24px;
+    color: var(--ink-subtext);
+    -unity-font-style: bold;
+}
+
+.hero-badge-piece {
+    width: 96px;
+    height: 96px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.hero-badge-text {
+    font-size: 25px;
+    color: var(--king-text);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* ── AI 난이도 선택 리스트 ── */
+.difficulty-section {
+    width: 100%;
+    flex-direction: column;
     flex-shrink: 0;
 }
 
-.han-status-row {
-    margin-top: 6px;
-    margin-bottom: 0px;
+.diff-section-header {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    padding: 0 4px;
 }
 
-.cho-panel .panel-status-row {
-    margin-top: 0px;
+.section-title {
+    font-size: 31px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+}
+
+.selected-diff-pill {
+    padding: 6px 18px;
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: var(--theme-primary-border);
+    background-color: var(--theme-primary-soft);
+}
+
+.selected-diff-pill-text {
+    font-size: 24px;
+    color: var(--theme-accent-text);
+    -unity-font-style: bold;
+}
+
+.difficulty-list {
+    width: 100%;
+    flex-direction: column;
+    background-color: var(--theme-panel-solid);
+    margin-bottom: 14px;
+}
+
+.diff-row {
+    position: relative;
+    width: 100%;
+    height: 126px;
+    padding: 0 26px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-top-width: 1.5px;
+    border-top-color: rgba(195, 199, 205, 0.72);
+    background-color: rgba(0, 0, 0, 0);
+    transition-property: background-color;
+    transition-duration: 0.14s;
+}
+
+.diff-row--first {
+    border-top-width: 0;
+}
+
+.diff-row:hover {
+    background-color: rgba(29, 28, 23, 0.03);
+}
+
+.diff-row--selected {
+    background-color: var(--theme-primary-soft);
+}
+
+.diff-row-left {
+    flex-direction: row;
+    align-items: center;
+    flex-shrink: 1;
+}
+
+.diff-row-piece {
+    width: 84px;
+    height: 84px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-right: 22px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.diff-row-kanji {
+    font-size: 31px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    color: var(--theme-primary);
+}
+
+.diff-row--selected .diff-row-kanji {
+    color: var(--king-text);
+}
+
+.diff-row-text-col {
+    flex-direction: column;
+    justify-content: center;
+}
+
+.diff-row-title-line {
+    flex-direction: row;
+    align-items: center;
     margin-bottom: 6px;
 }
 
-.discard-btn-spacer {
-    width: 195px;
+.diff-row-title {
+    font-size: 30px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+    margin-right: 14px;
+}
+
+.diff-row-tag {
+    font-size: 21px;
+    -unity-font-style: bold;
+    padding: 3px 12px;
+    border-radius: 5px;
+}
+
+.diff-tag-easy {
+    background-color: rgba(31, 78, 70, 0.12);
+    color: rgb(31, 78, 70);
+}
+
+.diff-tag-normal {
+    background-color: rgba(19, 51, 75, 0.12);
+    color: rgb(19, 51, 75);
+}
+
+.diff-tag-hard {
+    background-color: rgba(127, 87, 11, 0.14);
+    color: rgb(127, 87, 11);
+}
+
+.diff-tag-hell {
+    background-color: rgba(139, 30, 30, 0.14);
+    color: rgb(139, 30, 30);
+}
+
+.diff-row-desc {
+    font-size: 24px;
+    color: var(--ink-subtext);
+}
+
+.diff-radio-dot {
+    width: 38px;
+    height: 38px;
+    border-radius: 19px;
+    border-width: 2.5px;
+    border-color: rgb(195, 199, 205);
+    background-color: rgba(255, 255, 255, 0.92);
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.diff-radio-inner {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    background-color: rgb(255, 255, 255);
+    opacity: 0;
+}
+
+.diff-row--selected .diff-radio-dot {
+    border-color: var(--theme-primary);
+    background-color: var(--theme-primary);
+}
+
+.diff-row--selected .diff-radio-inner {
+    opacity: 1;
+}
+
+/* ── 스펙 요약 스트립 ── */
+.spec-strip {
+    width: 100%;
+    height: 68px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 26px;
+}
+
+.spec-item {
+    flex-direction: row;
+    align-items: center;
+}
+
+.spec-label {
+    font-size: 22px;
+    color: var(--ink-subtext);
+    margin-right: 10px;
+}
+
+.spec-value {
+    font-size: 23px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+}
+
+.spec-value--accent {
+    color: var(--theme-accent-text);
+}
+
+.spec-divider {
+    width: 2px;
+    height: 28px;
+    background-color: rgba(195, 199, 205, 0.78);
+}
+
+/* ── 메인 메뉴 하단 붓글씨 버튼 ── */
+.menu-action-area {
+    width: 100%;
+    flex-direction: column;
+    flex-shrink: 0;
+    margin-top: 16px;
+}
+
+.brush-btn {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 0;
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0;
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    transition-property: scale;
+    transition-duration: 0.08s;
+}
+
+.brush-btn:hover,
+.brush-btn:hover:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    scale: 1.015 1.015;
+}
+
+.brush-btn:active,
+.brush-btn:active:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+    scale: 0.98 0.98;
+}
+
+.brush-btn:focus,
+.brush-btn:focus:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.menu-btn-rules {
+    height: 92px;
+    margin-bottom: 14px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.menu-btn-start {
+    height: 112px;
+    border-radius: 10px;
+    background-color: var(--theme-primary);
+}
+
+.menu-btn-start:hover,
+.menu-btn-start:hover:enabled,
+.menu-btn-start:active,
+.menu-btn-start:active:enabled,
+.menu-btn-start:focus,
+.menu-btn-start:focus:enabled {
+    background-color: var(--theme-primary);
+    border-color: rgba(0, 0, 0, 0);
+}
+
+.menu-btn-start .bg-img-brush {
+    -unity-background-scale-mode: scale-and-crop;
+    opacity: 0.90;
+}
+
+.brush-btn-content {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.rules-seal-mini {
+    width: 44px;
+    height: 44px;
+    border-radius: 7px;
+    background-color: var(--han-primary);
+    color: rgb(255, 255, 255);
+    font-size: 25px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-right: 14px;
+}
+
+.brush-btn-text {
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    letter-spacing: 2px;
+}
+
+.brush-btn-text--rules {
+    font-size: 31px;
+}
+
+.brush-btn-text--start {
+    font-size: 38px;
+}
+
+/* ════════════════════════════════════════════════════════════ */
+/* 2. 인게임 플레이 화면 (_1 ~ _16, _18 ~ _25)                   */
+/* ════════════════════════════════════════════════════════════ */
+
+.game-play-screen {
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.game-bg-full {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0.62;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+/* ── 인게임 상단 두루마리 헤더 ── */
+.header {
+    width: 100%;
+    height: 92px;
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 22px;
+    margin-bottom: 14px;
+}
+
+.header-left {
+    flex-direction: row;
+    align-items: center;
+}
+
+.header-seal {
+    padding: 8px 16px;
+    font-size: 26px;
+    margin-right: 16px;
+}
+
+.game-title {
+    font-size: 34px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.pause-btn {
+    min-width: 172px;
+    height: 64px;
+    padding: 0 26px;
+    border-radius: 10px;
+}
+
+.pause-btn .bg-img-stretch {
+    opacity: 1;
+}
+
+.pause-btn-text {
+    font-size: 26px;
+    color: var(--theme-primary);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* ── 플레이어 / 적 AI 수묵 패널 ── */
+.player-panel {
+    width: 100%;
+    flex-shrink: 0;
+    padding: 16px 18px;
+    flex-direction: column;
+}
+
+.han-panel {
+    margin-bottom: 12px;
+}
+
+.cho-panel {
+    margin-top: 12px;
+}
+
+.panel-status-row {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.han-status-row {
+    margin-bottom: 14px;
+}
+
+.cho-status-row {
+    padding-top: 14px;
+    margin-top: 12px;
+    margin-bottom: 14px;
+    border-top-width: 1.5px;
+    border-top-color: rgba(195, 199, 205, 0.72);
+}
+
+.side-identity {
+    flex-direction: row;
+    align-items: center;
+}
+
+.ai-avatar {
+    width: 68px;
+    height: 68px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: rgba(92, 24, 26, 0.5);
+    margin-right: 14px;
+    -unity-background-scale-mode: scale-and-crop;
+    background-color: rgb(245, 240, 232);
+}
+
+.side-seal {
+    padding: 6px 12px;
+    border-radius: 6px;
+    color: rgb(255, 255, 255);
+    font-size: 25px;
+    -unity-font-style: bold;
+    margin-right: 12px;
+}
+
+.side-seal--han {
+    background-color: var(--han-primary);
+}
+
+.side-seal--cho {
+    background-color: rgb(19, 51, 75);
 }
 
 .side-label {
-    font-size: 25px;
+    font-size: 30px;
     -unity-font-style: bold;
 }
 
 .han-label {
-    color: rgb(220, 38, 38);
+    color: var(--han-primary);
 }
 
 .cho-label {
-    color: var(--theme-primary);
+    color: rgb(19, 51, 75);
 }
 
-/* ── 코스트 & 전력 메트릭스 박스 (패널 가로 정중앙 배치) ── */
 .panel-metrics {
-    position: absolute;
-    left: 50%;
-    translate: -50% 0;
     flex-direction: row;
     align-items: center;
-    justify-content: center;
 }
 
-.cost-box {
-    background-color: var(--theme-primary-bg);
-    border-color: var(--theme-primary-border);
-    border-width: 2px;
+.metric-pill {
+    position: relative;
+    height: 54px;
+    padding: 0 22px 0 28px;
     border-radius: 8px;
-    padding: 3px 8px;
+    border-width: 1.5px;
+    border-color: rgba(195, 199, 205, 0.7);
+    background-color: rgb(255, 255, 255);
+    align-items: center;
+    justify-content: center;
+    margin-left: 10px;
 }
 
-.field-box {
-    margin-left: 6px;
-    background-color: rgb(240, 253, 244);
-    border-color: rgb(187, 247, 208);
+.metric-pill .bg-img-stretch {
+    border-radius: 7px;
+    opacity: 0.85;
 }
 
-.cost-label {
-    font-size: 22px;
-    color: var(--theme-primary);
+.theme-diff-hell .metric-pill {
+    padding: 0 24px;
+    border-color: rgb(186, 200, 216);
+    background-color: rgb(248, 251, 254);
+}
+
+.metric-label {
+    font-size: 25px;
     -unity-font-style: bold;
+    -unity-text-align: middle-center;
 }
 
-.field-label {
-    color: rgb(22, 163, 74);
+.metric-label--han {
+    color: var(--han-primary);
 }
 
-/* ── 漢 패널 텍스트/박스 ── */
-.han-panel .cost-box {
-    background-color: var(--theme-han-bg);
-    border-color: var(--theme-han-border);
+.metric-label--cho {
+    color: rgb(19, 51, 75);
 }
 
-.han-panel .field-box {
-    background-color: rgb(255, 247, 237);
-    border-color: rgb(254, 215, 170);
+.metric-label--neutral {
+    color: var(--ink-subtext);
 }
 
-.han-panel .cost-label {
-    color: var(--theme-han-primary);
+/* ── 플레이어 액션 바 (광고 찬스 / 패 버리기 / 한 수 쉼) ── */
+.cho-action-bar {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
 }
 
-.han-panel .field-label {
-    color: rgb(234, 88, 12);
+.action-btn-group-right {
+    flex-direction: row;
+    align-items: center;
 }
 
-.han-panel .card-cost-badge {
-    background-color: var(--theme-han-primary);
+.action-brush-btn {
+    position: relative;
+    height: 66px;
+    padding: 0 26px;
+    border-radius: 10px;
+    border-width: 0;
+    border-color: rgba(0, 0, 0, 0);
+    background-color: rgba(0, 0, 0, 0);
+    background-image: none;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    transition-property: scale;
+    transition-duration: 0.08s;
 }
 
-.han-panel .card-name-label {
-    color: var(--theme-han-dark);
+.action-brush-btn .bg-img-brush {
+    -unity-background-scale-mode: stretch-to-fill;
+    border-radius: 10px;
+    opacity: 1;
 }
 
-/* ── 손패 카드 컨테이너 ── */
+.action-brush-btn:hover,
+.action-brush-btn:hover:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    scale: 1.03 1.03;
+}
+
+.action-brush-btn:active,
+.action-brush-btn:active:enabled {
+    background-color: rgba(0, 0, 0, 0);
+    scale: 0.96 0.96;
+}
+
+.action-brush-btn:focus,
+.action-brush-btn:focus:enabled {
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.ad-chance-btn {
+    min-width: 204px;
+}
+
+.ad-chance-btn--active {
+    border-width: 3px;
+    border-color: rgb(185, 28, 28);
+}
+
+.ad-chance-btn--disabled,
+.ad-chance-btn--disabled:hover,
+.ad-chance-btn--disabled:hover:enabled,
+.ad-chance-btn--disabled:active,
+.ad-chance-btn--disabled:active:enabled,
+.ad-chance-btn--disabled:focus,
+.ad-chance-btn--disabled:focus:enabled {
+    background-color: rgb(39, 45, 54);
+    border-radius: 10px;
+}
+
+.ad-chance-btn--disabled .action-brush-text {
+    color: rgb(229, 231, 235);
+}
+
+.discard-btn {
+    min-width: 248px;
+    padding: 0 28px;
+    margin-right: 14px;
+}
+
+.discard-btn--active {
+    border-width: 3px;
+    border-color: rgb(255, 230, 184);
+}
+
+.pass-btn {
+    min-width: 170px;
+}
+
+.action-brush-text {
+    font-size: 26px;
+    color: rgb(255, 255, 255);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.theme-diff-hell .action-brush-text {
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.38);
+}
+
+/* ── 손패 4장 컨테이너 & 한지 카드 ── */
 .hand-container {
     flex-direction: row;
     justify-content: space-between;
-    align-items: center;
+    align-items: stretch;
     width: 100%;
-    flex-grow: 1;
-    flex-shrink: 0;
-    height: 132px;
-    min-height: 132px;
-    max-height: 132px;
+    height: 122px;
 }
 
 .hand-card-wrapper {
@@ -666,34 +1226,15 @@ Label, Button, TextField {
     flex-shrink: 1;
     flex-basis: 0;
     height: 100%;
-    margin: 0 4px;
+    margin: 0 6px;
 }
 
-.hand-card-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 5px;
-    border-radius: 12px;
-    border-width: 0;
+.hand-card-wrapper--first {
+    margin-left: 0;
 }
 
-.hand-card-shadow-cho {
-    background-color: var(--theme-primary);
-}
-
-.hand-card-shadow-han {
-    background-color: var(--theme-han-primary);
-}
-
-.hand-card-shadow--selected {
-    background-color: var(--theme-primary-dark);
-}
-
-.hand-card-shadow--discard {
-    background-color: var(--theme-han-primary);
+.hand-card-wrapper--last {
+    margin-right: 0;
 }
 
 .hand-card {
@@ -701,350 +1242,213 @@ Label, Button, TextField {
     width: 100%;
     height: 100%;
     background-color: rgb(255, 255, 255);
-    border-color: var(--theme-primary);
     border-width: 2px;
-    border-radius: 12px;
+    border-radius: 8px;
+    border-color: var(--theme-primary-border);
+    flex-direction: row;
     align-items: center;
-    justify-content: center;
-    padding-left: 38px;
+    justify-content: space-between;
+    padding: 10px 16px;
+    transition-property: translate, border-color;
+    transition-duration: 0.1s, 0.1s;
 }
 
-.han-panel .hand-card {
-    border-color: var(--theme-han-primary);
+.hand-card--han {
+    border-color: var(--han-card-border);
 }
 
 .hand-card:hover {
-    background-color: var(--theme-primary-bg);
+    translate: 0 -2px;
 }
 
-.han-panel .hand-card:hover {
-    background-color: var(--theme-han-bg);
+.hand-card--han:hover {
     translate: 0 0;
 }
 
 .hand-card--selected {
+    border-width: 3.5px;
     border-color: var(--theme-primary);
-    background-color: var(--theme-primary-tint);
-    translate: 0 -2px;
+    translate: 0 -4px;
 }
 
 .hand-card--discard-target {
-    border-color: rgb(220, 38, 38);
-    border-width: 2.5px;
-    background-color: rgb(254, 226, 226);
-    translate: 0 -2px;
+    border-width: 3.5px;
+    border-color: var(--han-crimson);
+    translate: 0 -4px;
 }
 
 .hand-card--unusable {
-    /* 카드 자체의 불투명도는 100% 유지 (뒤 섀도우 박스 투과 방지) */
+    border-color: rgb(195, 199, 205);
+    background-color: rgb(242, 237, 230);
+    opacity: 0.55;
 }
 
-/* ── 소환 불가 전용 딤드 오버레이 엘리먼트 ── */
-.hand-card-disabled-overlay {
+.hand-card-bg {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
-    border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.65);
-    pointer-events: none;
+    border-radius: 6px;
+    -unity-background-scale-mode: stretch-to-fill;
+    opacity: 0.90;
 }
 
-/* 카드 좌측 코스트 배지 */
-.card-cost-badge {
-    position: absolute;
-    top: 0px;
-    left: 0px;
-    bottom: 0px;
-    background-color: var(--theme-primary);
-    border-radius: 10px 0 0 10px;
-    padding: 0px;
-    width: 38px;
-    align-items: center;
+.card-cost-num {
+    font-size: 28px;
+    -unity-font-style: bold;
+    color: var(--theme-primary);
+    align-self: center;
+}
+
+.card-cost-num--han {
+    color: var(--han-primary);
+}
+
+.card-cost-num--disabled {
+    color: var(--ink-subtext);
+}
+
+.card-right-col {
+    flex-direction: column;
+    align-items: flex-end;
     justify-content: center;
 }
 
-.han-panel .card-cost-badge {
-    background-color: var(--theme-han-primary);
+.card-mini-piece {
+    width: 58px;
+    height: 58px;
+    align-items: center;
+    justify-content: center;
+    -unity-background-scale-mode: scale-to-fit;
+    margin-bottom: 4px;
 }
 
-.card-cost-text {
-    font-size: 21px;
-    color: rgb(255, 255, 255);
+.card-mini-glyph {
+    width: 66%;
+    height: 66%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.card-mini-hanja {
+    font-size: 26px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-}
-
-/* 카드 중앙 기물 한자 */
-.card-piece-label {
-    font-size: 40px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
-}
-
-.card-piece-cho {
     color: var(--theme-primary);
 }
 
-.card-piece-han {
-    color: var(--theme-han-primary);
+.card-mini-hanja--han {
+    color: var(--han-primary);
 }
 
-/* 카드 하단 역할/이름 텍스트 */
+.card-mini-hanja--disabled {
+    color: var(--ink-subtext);
+}
+
 .card-name-label {
-    font-size: 22px;
-    color: rgb(100, 116, 139);
+    font-size: 23px;
+    color: var(--ink-subtext);
     -unity-font-style: bold;
 }
 
-/* ── 패 버리기 & 한 수 쉼 & 광고 찬스 액션 바 (좌우 배치) ── */
-.cho-action-bar {
-    position: relative;
-    width: 100%;
-    max-width: 1020px;
-    height: 56px;
-    min-height: 56px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 4px;
-    margin: 4px 0;
-    flex-shrink: 0;
-}
+/* ════════════════════════════════════════════════════════════ */
+/* 3. 중앙 9x10 장기판 & 기물 / 힌트 / 이펙트                     */
+/* ════════════════════════════════════════════════════════════ */
 
-.action-btn-group-left {
-    flex-direction: row;
-    align-items: center;
-}
-
-.action-btn-group-right {
-    flex-direction: row;
-    align-items: center;
-}
-
-.action-btn-wrapper {
-    position: relative;
-    height: 44px;
-    justify-content: center;
-}
-
-.action-btn-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 5px;
-    border-radius: 10px;
-    border-width: 0;
-}
-
-.discard-btn-shadow {
-    background-color: rgb(203, 213, 225);
-}
-
-.pass-btn-shadow {
-    background-color: var(--theme-primary-dark);
-}
-
-.ad-chance-btn-shadow {
-    background-color: rgb(180, 83, 9);
-}
-
-.ad-chance-btn-shadow--disabled {
-    background-color: rgb(15, 23, 42);
-}
-
-.action-btn {
-    position: relative;
-    padding: 6px 18px;
-    font-size: 25px;
-    -unity-font-style: bold;
-    border-radius: 10px;
-    border-width: 2px;
-    align-items: center;
-    justify-content: center;
-    margin: 0;
-    transition-property: translate, background-color, border-color, color;
-    transition-duration: 0.08s, 0.08s, 0.08s, 0.08s;
-}
-
-/* 패 버리기 버튼 */
-.discard-btn {
-    color: rgb(51, 65, 85);
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-}
-
-.discard-btn:hover {
-    background-color: rgb(241, 245, 249);
-    border-color: rgb(148, 163, 184);
-}
-
-.discard-btn:active {
-    translate: 0 3px;
-}
-
-.discard-btn--active {
-    background-color: rgb(220, 38, 38);
-    border-color: rgb(185, 28, 28);
-    color: rgb(255, 255, 255);
-}
-
-.discard-btn--active:hover {
-    background-color: rgb(185, 28, 28);
-    border-color: rgb(153, 27, 27);
-}
-
-/* 한 수 쉼 버튼 */
-.pass-btn {
-    color: rgb(255, 255, 255);
-    background-color: var(--theme-primary);
-    border-color: var(--theme-primary-light);
-}
-
-.pass-btn:hover {
-    background-color: var(--theme-primary-dark);
-    border-color: var(--theme-primary);
-}
-
-.pass-btn:active {
-    translate: 0 3px;
-}
-
-/* 광고 찬스 버튼 */
-.ad-chance-btn {
-    color: rgb(255, 255, 255);
-    background-color: rgb(245, 158, 11);
-    border-color: rgb(251, 191, 36);
-}
-
-.ad-chance-btn:hover {
-    background-color: rgb(217, 119, 6);
-    border-color: rgb(245, 158, 11);
-}
-
-.ad-chance-btn:active {
-    translate: 0 3px;
-}
-
-.ad-chance-btn--active {
-    background-color: rgb(220, 38, 38);
-    border-color: rgb(248, 113, 113);
-    color: rgb(255, 255, 255);
-}
-
-.ad-chance-btn--disabled {
-    opacity: 1;
-    background-color: rgb(30, 41, 59);
-    border-color: rgb(15, 23, 42);
-    color: rgb(100, 116, 139);
-}
-
-.ad-chance-btn--disabled:hover {
-    background-color: rgb(30, 41, 59);
-    border-color: rgb(15, 23, 42);
-}
-
-.ad-chance-btn--disabled:active {
-    translate: 0 0;
-}
-
-/* ── 중앙 보드 영역 ── */
 .board-area {
-    align-items: center;
-    justify-content: center;
+    width: 100%;
     flex-grow: 1;
     flex-shrink: 1;
-    width: 100%;
-    max-width: 1020px;
-    margin: 4px 0;
-}
-
-.board-wrapper {
-    position: relative;
-    width: 100%;
-}
-
-.board-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 8px;
-    border-radius: 18px;
-    background-color: var(--theme-board-shadow);
-    border-width: 0;
-    transition-property: background-color;
-    transition-duration: 0.25s;
+    align-items: center;
+    justify-content: center;
+    min-height: 520px;
 }
 
 .board-container {
     position: relative;
-    width: 100%;
-    background-color: var(--theme-board-bg);
+    background-color: var(--theme-screen-bg);
     border-color: var(--theme-board-border);
-    border-width: 3px;
-    border-radius: 18px;
+    border-width: 2.5px;
+    border-radius: 10px;
+    padding: 14px;
     overflow: hidden;
-    transition-property: background-color, border-color;
-    transition-duration: 0.25s;
+    transition-property: border-color, background-color;
+    transition-duration: 0.22s, 0.22s;
 }
 
-/* ── 격자 배경 & 교차점 ── */
+.board-backdrop-clip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--theme-screen-bg);
+}
+
+.board-backdrop-img {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    -unity-background-scale-mode: scale-and-crop;
+}
+
+.board-backdrop-img--fallback {
+    opacity: 0.62;
+}
+
+.board-backdrop-veil {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--theme-board-veil);
+    transition-property: background-color;
+    transition-duration: 0.22s;
+}
+
+.board-container--check {
+    border-color: var(--han-check-border);
+    border-width: 3.5px;
+}
+
+.board-container--win {
+    border-color: var(--theme-primary);
+    border-width: 4px;
+}
+
+.board-container--lose {
+    border-color: rgb(139, 30, 30);
+    border-width: 4px;
+}
+
+.turn-han .board-container {
+    border-color: rgba(139, 46, 46, 0.72);
+}
+
+.board-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
 .grid-background {
     position: absolute;
-    left: 2%;
-    top: 2%;
-    right: 2%;
-    bottom: 2%;
-}
-
-.grid-line-h {
-    position: absolute;
-    left: 5.5555%;
-    right: 5.5555%;
-    height: 2px;
-    translate: 0 -1px;
-    background-color: var(--theme-board-line);
-    transition-property: background-color;
-    transition-duration: 0.25s;
-}
-
-.grid-line-v {
-    position: absolute;
-    top: 5%;
-    bottom: 5%;
-    width: 2px;
-    translate: -1px 0;
-    background-color: var(--theme-board-line);
-    transition-property: background-color;
-    transition-duration: 0.25s;
-}
-
-/* 🔴 AI(漢) 턴일 때 보드판 색상 - 붉은색/루비/크림슨 계열 */
-.turn-han .board-container {
-    background-color: rgb(252, 232, 232);
-    border-color: rgb(239, 68, 68);
-}
-
-.turn-han .board-shadow {
-    background-color: rgb(185, 28, 28);
-}
-
-.turn-han .grid-line-h,
-.turn-han .grid-line-v {
-    background-color: rgb(220, 100, 100);
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
 }
 
 .intersections-grid {
     position: absolute;
-    left: 2%;
-    top: 2%;
-    right: 2%;
-    bottom: 2%;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
     flex-direction: column;
 }
 
@@ -1061,684 +1465,451 @@ Label, Button, TextField {
     height: 100%;
     align-items: center;
     justify-content: center;
-    margin: 0;
-    padding: 0;
-    background-color: rgba(0, 0, 0, 0);
-    border-width: 0;
     position: relative;
 }
 
-.intersection:hover {
-    background-color: var(--theme-primary-hover);
+/* ── 이동 가능 힌트 (먹번짐 착점) ── */
+.hint-move-halo {
+    width: 44%;
+    height: 44%;
     border-radius: 50%;
-}
-
-/* ── 기물 섀도우 엘리먼트 ── */
-.piece-shadow {
-    position: absolute;
-    width: 86%;
-    height: 86%;
-    background-color: transparent;
-    translate: 0 7px;
-    border-width: 0;
-    transition-property: translate;
-    transition-duration: 0.12s;
-}
-
-.piece-shadow-cho {
-    -unity-background-image-tint-color: var(--theme-primary);
-}
-
-.piece-shadow-han {
-    -unity-background-image-tint-color: var(--theme-han-primary);
-}
-
-/* ── 기물 본체 ── */
-.piece {
-    position: relative;
-    width: 86%;
-    height: 86%;
-    border-width: 0;
-    --hex-border-width: 2;
-    background-color: transparent;
+    background-color: var(--theme-hint-dot-halo);
     align-items: center;
     justify-content: center;
-    -unity-text-align: middle-center;
-    font-size: 28px;
-    -unity-font-style: bold;
-    transition-property: translate;
-    transition-duration: 0.12s;
 }
 
-/* 초(楚) 기물 */
-.piece-cho {
-    color: var(--theme-primary);
-    --hex-border-color: var(--theme-primary-border);
-    -unity-background-image-tint-color: rgb(255, 255, 255);
-}
-
-/* 한(漢) 기물 */
-.piece-han {
-    color: var(--theme-han-primary);
-    --hex-border-color: var(--theme-han-border);
-    -unity-background-image-tint-color: rgb(255, 255, 255);
-}
-
-/* 기물 상태 하이라이트 & 선택 시 Y축 리프팅(-5px, 본체와 섀도우 함께 이동) */
-.intersection--selected {
-    background-color: rgba(250, 204, 21, 0.45);
+.hint-move-dot {
+    width: 52%;
+    height: 52%;
     border-radius: 50%;
-    border-width: 2px;
-    border-color: rgb(202, 138, 4);
+    background-color: var(--theme-hint-dot);
 }
 
-.intersection--selected .piece {
-    translate: 0 -3px;
-}
-
-.intersection--selected .piece-shadow {
-    translate: 0 4px;
-}
-
-.intersection--movable {
-    background-color: var(--theme-primary-move);
+/* ── 소환 가능 구역 힌트 (수묵 팔각/원형 착점) ── */
+.hint-spawn-ring {
+    width: 64%;
+    height: 64%;
     border-radius: 50%;
-}
-
-.intersection--movable:hover {
-    background-color: var(--theme-primary-move-hover);
-}
-
-.intersection--attackable {
-    background-color: rgba(220, 38, 38, 0.45);
-    border-radius: 50%;
-    border-width: 2px;
-    border-color: rgb(220, 38, 38);
-}
-
-.intersection--attackable:hover {
-    background-color: rgba(220, 38, 38, 0.7);
-}
-
-.intersection--spawnable {
-    background-color: var(--theme-primary-move);
-    border-width: 2px;
+    border-width: 3px;
     border-color: var(--theme-primary);
-    border-radius: 50%;
-}
-
-.intersection--spawnable:hover {
-    background-color: var(--theme-primary-move-hover);
-}
-
-.intersection--check {
-    background-color: rgba(220, 38, 38, 0.45);
-    border-radius: 50%;
-}
-
-.intersection--last-from {
-    background-color: rgba(250, 204, 21, 0.35);
-    border-radius: 50%;
-}
-
-.intersection--eliminate-target {
-    background-color: rgba(239, 68, 68, 0.5);
-    border-radius: 50%;
-    border-width: 3px;
-    border-color: rgb(239, 68, 68);
-    transition-property: scale;
-    transition-duration: 0.15s;
-}
-
-.intersection--eliminate-target:hover {
-    background-color: rgba(220, 38, 38, 0.85);
-    scale: 1.12 1.12;
-}
-
-.intersection--eliminate-target .piece {
-    border-color: rgb(239, 68, 68);
-    border-width: 3px;
-    background-color: rgb(254, 226, 226);
-    color: rgb(185, 28, 28);
-    scale: 1.15 1.15;
-    translate: 0 -4px;
-}
-
-.intersection--eliminate-target .piece-shadow {
-    scale: 1.15 1.15;
-    translate: 0 4px;
-}
-
-/* ── 광고 시청 모달 ── */
-.ad-modal-badge {
-    font-size: 14px;
-    -unity-font-style: bold;
-    color: rgb(217, 119, 6);
-    background-color: rgb(254, 243, 199);
-    border-color: rgb(252, 211, 77);
-    border-width: 1.5px;
-    border-radius: 20px;
-    padding: 4px 12px;
-}
-
-.ad-progress-bar-fill {
-    transition-property: width;
-    transition-duration: 1.2s;
-    transition-timing-function: ease-out;
-}
-
-/* ── 유틸 버튼 ── */
-.control-btn {
-    padding: 6px 12px;
-    font-size: 15px;
-    color: rgb(51, 65, 85);
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 1.5px;
-    border-radius: 10px;
-    -unity-font-style: bold;
-    transition-property: translate;
-    transition-duration: 0.08s;
-}
-
-.control-btn:hover {
-    background-color: rgb(248, 250, 252);
-    translate: 0 -1px;
-}
-
-.control-btn:active {
-    translate: 0 2px;
-}
-
-.btn-sm {
-    padding: 5px 10px;
-    font-size: 21px;
-}
-
-.btn-difficulty {
-    margin-right: 6px;
-    color: var(--theme-primary-dark);
-    background-color: var(--theme-primary-bg);
-    border-color: var(--theme-primary-border);
-}
-
-.btn-difficulty:hover {
-    background-color: var(--theme-primary-tint);
-}
-
-.btn-language {
-    margin-right: 6px;
-    color: rgb(51, 65, 85);
-    background-color: rgb(248, 250, 252);
-    border-color: rgb(226, 232, 240);
-}
-
-.btn-language:hover {
-    background-color: rgb(241, 245, 249);
-}
-
-.btn-menu {
-    margin-left: 6px;
-    color: rgb(100, 116, 139);
-}
-
-/* ══════════════════════════════════════════ */
-/* 3. 모달 팝업 공통 */
-/* ══════════════════════════════════════════ */
-
-.modal-overlay {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0, 0, 0, 0.72);
+    background-color: var(--theme-hint-dot-halo);
     align-items: center;
     justify-content: center;
-    z-index: 1000;
 }
 
-.modal-card-wrapper {
-    position: relative;
+.hint-spawn-dot {
+    width: 38%;
+    height: 38%;
+    border-radius: 50%;
+    background-color: var(--theme-primary);
+}
+
+/* ── 선택된 기물 이중 원형 묵선 링 ── */
+.hint-selected-outer {
+    position: absolute;
+    width: 108%;
+    height: 108%;
+    border-radius: 50%;
+    border-width: 2.5px;
+    border-color: var(--theme-primary-border);
+    align-items: center;
+    justify-content: center;
+}
+
+.hint-selected-inner {
     width: 86%;
-    max-width: 1000px;
+    height: 86%;
+    border-radius: 50%;
+    border-width: 4px;
+    border-color: var(--theme-hint-ring);
+    background-color: var(--theme-hint-ring-soft);
 }
 
-.modal-card-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 6px;
-    border-radius: 20px;
-    background-color: rgb(203, 213, 225);
-    border-width: 0;
-}
-
-.modal-card {
-    position: relative;
-    width: 100%;
-    background-color: rgb(255, 255, 255);
-    border-color: rgb(226, 232, 240);
-    border-width: 2.5px;
-    border-radius: 20px;
-    padding: 28px 22px;
-    align-items: center;
-}
-
-.modal-title {
-    font-size: 34px;
-    -unity-font-style: bold;
-    letter-spacing: 4px;
-    margin-bottom: 6px;
-}
-
-.modal-title--win {
-    color: var(--theme-primary);
-}
-
-.modal-title--lose {
-    color: rgb(220, 38, 38);
-}
-
-.modal-title--draw {
-    color: rgb(100, 116, 139);
-}
-
-.modal-desc {
-    font-size: 17px;
-    color: rgb(100, 116, 139);
-    margin-bottom: 18px;
-    -unity-text-align: middle-center;
-}
-
-.modal-stats {
-    width: 100%;
-    background-color: rgb(248, 250, 252);
-    border-color: rgb(226, 232, 240);
-    border-width: 1.5px;
-    border-radius: 14px;
-    padding: 12px 14px;
-    margin-bottom: 20px;
-}
-
-.stat-row {
-    flex-direction: row;
-    justify-content: space-between;
-    padding: 4px 0;
-}
-
-.stat-label {
-    font-size: 15px;
-    color: rgb(100, 116, 139);
-    -unity-font-style: bold;
-}
-
-.stat-value {
-    color: rgb(51, 65, 85);
-    -unity-font-style: bold;
-}
-
-.modal-btn-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 4px;
-    border-radius: 14px;
-    border-width: 0;
-}
-
-.modal-btn-shadow-share {
-    background-color: rgb(202, 138, 4);
-}
-
-.modal-btn-shadow-ad {
-    background-color: rgb(190, 95, 10);
-}
-
-.modal-btn-shadow-primary {
-    background-color: var(--theme-primary-dark);
-}
-
-.modal-btn-shadow-secondary {
-    background-color: rgb(203, 213, 225);
-}
-
-.modal-btn {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    font-size: 22px;
-    -unity-font-style: bold;
-    border-radius: 14px;
-    margin: 0;
-    -unity-text-align: middle-center;
-    transition-property: translate;
-    transition-duration: 0.08s;
-}
-
-.modal-btn:active {
-    translate: 0 3px;
-}
-
-.modal-btn-share {
-    background-color: rgb(254, 240, 138);
-    border-color: rgb(234, 179, 8);
-    border-width: 1.5px;
-    color: rgb(113, 63, 18);
-}
-
-.modal-btn-share:hover {
-    background-color: rgb(253, 224, 71);
-    translate: 0 -1px;
-}
-
-.modal-btn-ad {
-    background-color: rgb(245, 158, 11);
-    border-color: rgb(251, 191, 36);
-    border-width: 1.5px;
-    color: rgb(255, 255, 255);
-}
-
-.modal-btn-ad:hover {
-    background-color: rgb(217, 119, 6);
-    translate: 0 -1px;
-}
-
-.modal-btn-shadow-review {
-    background-color: rgb(30, 64, 175);
-}
-
-.modal-btn-review {
-    background-color: rgb(37, 99, 235);
-    border-color: rgb(96, 165, 250);
-    border-width: 1.5px;
-    color: rgb(255, 255, 255);
-}
-
-.modal-btn-review:hover {
-    background-color: rgb(29, 78, 216);
-    translate: 0 -1px;
-}
-
-.modal-btn-primary {
-    background-color: var(--theme-primary);
-    border-color: var(--theme-primary-light);
-    border-width: 1.5px;
-    color: rgb(255, 255, 255);
-}
-
-.modal-btn-primary:hover {
-    background-color: var(--theme-primary-dark);
-    translate: 0 -1px;
-}
-
-.modal-btn-secondary {
-    background-color: rgb(248, 250, 252);
-    border-color: rgb(226, 232, 240);
-    border-width: 1.5px;
-    color: rgb(51, 65, 85);
-}
-
-.modal-btn-secondary:hover {
-    background-color: rgb(241, 245, 249);
-    translate: 0 -1px;
-}
-
-/* ── 4. 게임 오버 인라인 결과창 (보드 아래 공간 배치) ── */
-.game-play-screen.state--game-over .han-panel-wrapper,
-.game-play-screen.state--game-over .cho-panel-wrapper,
-.game-play-screen.state--game-over .cho-action-bar {
-    display: none;
-}
-
-.game-play-screen.state--game-over .board-area {
-    flex-grow: 0;
-    flex-shrink: 0;
-    margin-top: 0;
-    margin-bottom: 4px;
-}
-
-.game-over-inline-area {
-    position: relative;
-    width: 100%;
-    max-width: 1020px;
-    margin: 30px 0 20px 0;
-    flex-grow: 1;
-    flex-shrink: 1;
-}
-
-.game-over-inline-shadow {
-    position: absolute;
-    left: 0;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    translate: 0 6px;
-    border-radius: 18px;
-    background-color: var(--theme-primary-dark);
-    border-width: 0;
-}
-
-.game-over-inline-card {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    background-color: rgb(255, 255, 255);
-    border-radius: 18px;
-    border-width: 2.5px;
-    border-color: var(--theme-primary-border);
-    padding: 10px 14px;
-    flex-direction: column;
-    justify-content: space-between;
-}
-
-.inline-title-row {
-    flex-direction: column;
+/* ── 직전 수 출발 금빛 마름모 잔상 ── */
+.hint-last-from-diamond {
+    width: 46%;
+    height: 46%;
+    rotate: 45deg;
+    border-width: 3px;
+    border-color: var(--gold-accent);
+    background-color: var(--gold-soft);
     align-items: center;
     justify-content: center;
-    margin-bottom: 4px;
 }
 
-.inline-modal-title {
-    font-size: 40px;
-    -unity-font-style: bold;
-    margin: 8px 0;
+.hint-last-from-core {
+    width: 36%;
+    height: 36%;
+    background-color: var(--gold-accent);
 }
 
-.inline-modal-title--win {
-    color: rgb(5, 150, 105);
+/* ── 포획 / 광고 제거 조준각 브래킷 ([ × ]) ── */
+.hint-capture-box {
+    position: absolute;
+    width: 98%;
+    height: 98%;
+    align-items: center;
+    justify-content: center;
 }
 
-.inline-modal-title--lose {
-    color: rgb(220, 38, 38);
+.hint-capture-fill {
+    position: absolute;
+    left: 12%;
+    top: 12%;
+    right: 12%;
+    bottom: 12%;
+    border-radius: 6px;
+    background-color: rgba(185, 28, 28, 0.12);
 }
 
-.inline-modal-title--draw {
-    color: rgb(217, 119, 6);
+.bracket-corner {
+    position: absolute;
+    width: 28%;
+    height: 28%;
+    border-color: var(--han-crimson);
 }
 
-.inline-modal-badge {
-    font-size: 24px;
-    -unity-font-style: bold;
+.bracket-tl {
+    top: 2%;
+    left: 2%;
+    border-top-width: 4.5px;
+    border-left-width: 4.5px;
+    border-top-left-radius: 4px;
+}
+
+.bracket-tr {
+    top: 2%;
+    right: 2%;
+    border-top-width: 4.5px;
+    border-right-width: 4.5px;
+    border-top-right-radius: 4px;
+}
+
+.bracket-bl {
+    bottom: 2%;
+    left: 2%;
+    border-bottom-width: 4.5px;
+    border-left-width: 4.5px;
+    border-bottom-left-radius: 4px;
+}
+
+.bracket-br {
+    bottom: 2%;
+    right: 2%;
+    border-bottom-width: 4.5px;
+    border-right-width: 4.5px;
+    border-bottom-right-radius: 4px;
+}
+
+.hint-capture-badge {
+    position: absolute;
+    top: -4%;
+    right: -4%;
+    width: 30%;
+    height: 30%;
+    border-radius: 6px;
+    background-color: var(--han-crimson);
     color: rgb(255, 255, 255);
-    background-color: var(--theme-primary);
-    border-radius: 12px;
-    padding: 4px 10px;
-}
-
-/* 외통수 분석 섹션 */
-.inline-review-section {
-    background-color: var(--theme-primary-bg);
-    border-radius: 12px;
-    border-width: 1.5px;
-    border-color: var(--theme-primary-border);
-    padding: 8px 40px;
-    margin-bottom: 6px;
-}
-
-.inline-review-desc {
-    font-size: 30px;
-    color: rgb(30, 41, 59);
-    white-space: normal;
-    -unity-font-style: normal;
-    line-height: 19px;
-}
-
-/* 통계 2x2 그리드 */
-.inline-stats-grid {
-    flex-direction: column;
-    margin-bottom: 6px;
-}
-
-.inline-stats-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    height: 60px;
-}
-
-.inline-stat-chip {
-    flex: 1;
-    height: 100%;
-    background-color: rgb(248, 250, 252);
-    border-radius: 10px;
-    border-width: 1px;
-    border-color: rgb(226, 232, 240);
-    padding: 6px 12px;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-}
-
-.inline-chip-label {
-    font-size: 22px;
-    color: rgb(100, 116, 139);
+    font-size: 20px;
     -unity-font-style: bold;
+    -unity-text-align: middle-center;
 }
 
-.inline-chip-value {
-    font-size: 24px;
-    -unity-font-style: bold;
-    color: rgb(15, 23, 42);
-}
-
-/* 액션 버튼 행 */
-.inline-actions-row {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    height: 55px;
-}
-
-.inline-btn-wrapper {
-    flex: 1;
-    height: 100%;
-}
-
-.inline-action-btn {
-    font-size: 23px;
-    border-radius: 12px;
-}
-
-/* ── 복기/외통수 시각적 하이라이트 (기물 본연의 색상과 폰트 보존) ── */
-.intersection--review-attacker {
-    background-color: rgba(239, 68, 68, 0.3);
+/* ── 장군 / 복기(외통수 분석) 하이라이트 링 ── */
+.intersection--check {
+    background-color: rgba(185, 28, 28, 0.24);
     border-radius: 50%;
     border-width: 3px;
-    border-color: rgb(239, 68, 68);
-}
-
-.intersection--review-attacker .piece {
-    translate: 0 -3px;
-}
-
-.intersection--review-controller {
-    background-color: rgba(147, 51, 234, 0.25);
-    border-radius: 50%;
-    border-width: 2.5px;
-    border-color: rgb(147, 51, 234);
-}
-
-.intersection--review-target-king {
-    background-color: rgba(220, 38, 38, 0.45);
-    border-radius: 50%;
-    border-width: 3.5px;
-    border-color: rgb(220, 38, 38);
-}
-
-.intersection--review-target-king .piece {
-    translate: 0 -4px;
+    border-color: rgba(185, 28, 28, 0.72);
 }
 
 .intersection--review-blocked-pos {
-    background-color: rgba(239, 68, 68, 0.22);
+    background-color: rgba(178, 34, 34, 0.16);
+    border-radius: 50%;
+    border-width: 2.5px;
+    border-color: rgba(178, 34, 34, 0.62);
+}
+
+.intersection--review-attacker {
+    background-color: rgba(178, 34, 34, 0.16);
+    border-radius: 50%;
+    border-width: 4px;
+    border-color: rgb(178, 34, 34);
+}
+
+.intersection--review-controller {
+    background-color: var(--theme-hint-ring-soft);
+    border-radius: 50%;
+    border-width: 4px;
+    border-color: var(--theme-primary);
+}
+
+.intersection--review-target-king {
+    background-color: rgba(185, 28, 28, 0.25);
+    border-radius: 50%;
+    border-width: 4px;
+    border-color: rgb(185, 28, 28);
+}
+
+/* ── 기물 레이어 & 팔각 이미지 장기말 ── */
+.piece-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.piece-container {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+    align-items: center;
+    justify-content: center;
+    transition-property: left, top, scale, opacity;
+    transition-duration: 0.2s, 0.2s, 0.18s, 0.18s;
+    transition-timing-function: ease-out, ease-out, ease-out-back, linear;
+}
+
+.piece-container--selected {
+    scale: 1.09 1.09;
+}
+
+.piece-container--enter {
+    scale: 0.15 0.15;
+    opacity: 0;
+}
+
+.piece-container--exit {
+    scale: 1.18 1.18;
+    opacity: 0;
+}
+
+.piece-container--moving {
+    scale: 1.14 1.14;
+}
+
+.piece-container--slam {
+    scale: 0.94 0.94;
+}
+
+.piece-container--danger {
+    scale: 1.15 1.15;
+}
+
+.piece-drop-shadow {
+    position: absolute;
+    border-radius: 50%;
+    background-color: rgba(19, 51, 75, 0.26);
+    translate: 0 4px;
+}
+
+.piece-sprite {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.piece-glyph {
+    width: 66%;
+    height: 66%;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.piece-glyph--king {
+    width: 68%;
+    height: 68%;
+}
+
+.piece-label {
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+/* ── 보드 흔들림 & 위험 테두리 ── */
+.board-shake {
+    translate: 5px 5px;
+}
+
+.danger-vignette {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0;
+    border-color: rgba(139, 46, 46, 0.78);
+    border-width: 7px;
+    border-radius: 10px;
+    transition-property: opacity;
+    transition-duration: 0.35s;
+}
+
+.danger-vignette--active {
+    opacity: 1;
+}
+
+/* ── 이동 / 소환 / 포획 이펙트 ── */
+.move-departure-ring {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+    border-radius: 50%;
+    border-width: 3px;
+    border-color: rgba(196, 139, 40, 0.8);
+    background-color: rgba(196, 139, 40, 0.12);
+    scale: 0.65 0.65;
+    opacity: 0.9;
+    transition-property: scale, opacity;
+    transition-duration: 0.28s, 0.28s;
+}
+
+.move-departure-ring--play {
+    scale: 1.4 1.4;
+    opacity: 0;
+}
+
+.move-landing-shockwave {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+    border-radius: 50%;
+    border-width: 4px;
+    border-color: var(--theme-primary);
+    background-color: var(--theme-hint-ring-soft);
+    scale: 0.25 0.25;
+    opacity: 1;
+    align-items: center;
+    justify-content: center;
+    transition-property: scale, opacity;
+    transition-duration: 0.32s, 0.32s;
+}
+
+.move-landing-shockwave--play {
+    scale: 1.75 1.75;
+    opacity: 0;
+}
+
+.move-landing-core {
+    width: 42%;
+    height: 42%;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.85);
+}
+
+.capture-slash {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+    border-top-width: 7px;
+    border-top-color: var(--han-crimson);
+    border-bottom-width: 2px;
+    border-bottom-color: rgba(255, 230, 184, 0.8);
+    border-radius: 50%;
+    rotate: -30deg;
+    scale: 0.2 0.2;
+    opacity: 1;
+    transition-property: scale, opacity, rotate;
+    transition-duration: 0.34s, 0.34s, 0.34s;
+}
+
+.capture-slash--play {
+    scale: 3.2 0.16;
+    opacity: 0;
+    rotate: 42deg;
+}
+
+.spawn-glow {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+    border-radius: 50%;
+    border-width: 3px;
+    border-color: var(--theme-primary);
+    background-color: var(--theme-hint-ring-soft);
+    scale: 0.15 0.15;
+    opacity: 1;
+    align-items: center;
+    justify-content: center;
+    transition-property: scale, opacity;
+    transition-duration: 0.55s, 0.55s;
+}
+
+.spawn-glow--play {
+    scale: 2.0 2.0;
+    opacity: 0;
+}
+
+.spawn-glow-inner {
+    width: 56%;
+    height: 56%;
     border-radius: 50%;
     border-width: 2px;
-    border-color: rgba(220, 38, 38, 0.6);
+    border-color: rgb(255, 255, 255);
+    background-color: rgba(255, 255, 255, 0.45);
 }
 
-/* ── 룰 가이드 모달 ── */
-.rule-modal-card {
-    width: 100%;
-    max-height: 100%;
+.effect-side-han.move-landing-shockwave,
+.effect-side-han.spawn-glow {
+    border-color: var(--han-primary);
+    background-color: rgba(92, 24, 26, 0.2);
 }
 
-.rule-scroll-view {
-    width: 100%;
-    max-height: 100%;
-    margin-bottom: 18px;
+.king-danger-beacon {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+    border-radius: 50%;
+    border-width: 4px;
+    border-color: var(--theme-primary);
+    background-color: var(--theme-hint-ring-soft);
+    scale: 0.7 0.7;
+    opacity: 1;
+    transition-property: scale, opacity;
+    transition-duration: 0.55s, 0.55s;
 }
 
-.rule-item {
-    background-color: rgb(248, 250, 252);
-    border-color: rgb(226, 232, 240);
-    border-width: 1.5px;
-    border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
+.king-danger-beacon--play {
+    scale: 2.2 2.2;
+    opacity: 0;
 }
 
-.rule-item-title {
-    font-size: 25px;
-    color: var(--theme-primary);
-    -unity-font-style: bold;
-    margin-bottom: 4px;
+.king-danger-beacon.king-beacon--enemy {
+    border-color: var(--han-crimson);
+    background-color: rgba(185, 28, 28, 0.2);
 }
 
-.rule-item-desc {
-    font-size: 22px;
-    color: rgb(51, 65, 85);
-    white-space: normal;
+.king-escape-beacon {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+    border-radius: 50%;
+    border-width: 3.5px;
+    border-color: var(--theme-primary);
+    scale: 0.7 0.7;
+    opacity: 1;
+    transition-property: scale, opacity;
+    transition-duration: 0.45s, 0.45s;
 }
 
-/* ══════════════════════════════════════════ */
-/* 4. 장군 / 멍군 다이내믹 알림 배너 */
-/* ══════════════════════════════════════════ */
+.king-escape-beacon--play {
+    scale: 1.9 1.9;
+    opacity: 0;
+}
 
+/* ── 장군(將軍) / 멍군(應將) 수묵 오버레이 배너 (_5 ~ _12) ── */
 .callout-banner {
     position: absolute;
     left: 0;
     top: 0;
     right: 0;
     bottom: 0;
-    width: 100%;
-    height: 100%;
     align-items: center;
     justify-content: center;
-    z-index: 95;
-    pointer-events: none;
-    flex-shrink: 0;
-    background-color: rgba(11, 19, 43, 0.58);
-    transition-property: opacity, background-color;
-    transition-duration: 0.22s, 0.22s;
-    transition-timing-function: ease-out, ease-out;
+    background-color: rgba(29, 28, 23, 0.18);
+    transition-property: opacity;
+    transition-duration: 0.22s;
 }
 
 .callout-banner--hidden {
@@ -1747,377 +1918,8 @@ Label, Button, TextField {
 }
 
 .callout-banner--hidden .callout-card-frame {
-    scale: 0.45 0.45;
+    scale: 0.65 0.65;
     opacity: 0;
-}
-
-/* ══════════════════════════════════════════ */
-/* 기물 애니메이션 전용 레이어 (Piece Animation Layer) */
-/* ══════════════════════════════════════════ */
-
-.piece-layer {
-    position: absolute;
-    left: 2%;
-    top: 2%;
-    right: 2%;
-    bottom: 2%;
-    /* 이벤트 뚫기 (클릭은 아래의 intersection이 처리함) */
-    picking-mode: ignore;
-}
-
-.piece-container {
-    position: absolute;
-    /* 폭은 100% / 9열 = 약 11.111%, 높이는 100% / 10행 = 10% */
-    width: 11.111%;
-    height: 10%;
-    align-items: center;
-    justify-content: center;
-    picking-mode: ignore;
-    transition-property: left, top, scale, opacity;
-    transition-duration: 0.2s, 0.2s, 0.18s, 0.18s;
-    transition-timing-function: ease-out, ease-out, ease-out-back, linear;
-}
-
-.piece-container--selected {
-    scale: 1.15;
-}
-
-.piece-container--enter {
-    scale: 0.1;
-    opacity: 0;
-}
-
-.piece-container--exit {
-    scale: 1.2;
-    opacity: 0;
-}
-
-/* 기물 이동 중 3D 리프팅(살짝 떠오름) 효과 */
-.piece-container--moving {
-    scale: 1.15;
-}
-
-/* 기물 착지 시 순간적인 쫀득한 슬램(탁!) 바운스 효과 */
-.piece-container--slam {
-    scale: 0.94;
-}
-
-/* ══════════════════════════════════════════ */
-/* 이동 연출 (Departure Ring & Landing Shockwave) */
-/* ══════════════════════════════════════════ */
-
-/* 1. 출발 위치 잔상 링 (Departure Ring) */
-.move-departure-ring {
-    position: absolute;
-    width: 11.111%;
-    height: 10%;
-    border-radius: 50%;
-    border-width: 2.5px;
-    border-color: rgba(255, 255, 255, 0.7);
-    background-color: rgba(255, 255, 255, 0.08);
-    scale: 0.7;
-    opacity: 0.9;
-    align-items: center;
-    justify-content: center;
-    picking-mode: ignore;
-    transition-property: scale, opacity, border-color;
-    transition-duration: 0.28s, 0.28s, 0.28s;
-    transition-timing-function: ease-out, ease-out, ease-out;
-}
-
-.move-departure-ring--play {
-    scale: 1.45;
-    opacity: 0;
-    border-color: rgba(255, 255, 255, 0);
-}
-
-/* 2. 도착 위치 착지 충격파 (Landing Shockwave) */
-.move-landing-shockwave {
-    position: absolute;
-    width: 11.111%;
-    height: 10%;
-    border-radius: 50%;
-    border-width: 3.5px;
-    border-color: rgba(255, 255, 255, 0.9);
-    background-color: rgba(255, 255, 255, 0.15);
-    scale: 0.25;
-    opacity: 1;
-    align-items: center;
-    justify-content: center;
-    picking-mode: ignore;
-    transition-property: scale, opacity, border-color, background-color;
-    transition-duration: 0.32s, 0.32s, 0.32s, 0.32s;
-    transition-timing-function: ease-out, ease-out, ease-out, ease-out;
-}
-
-.move-landing-shockwave--play {
-    scale: 1.85;
-    opacity: 0;
-    border-color: rgba(255, 255, 255, 0);
-    background-color: rgba(255, 255, 255, 0);
-}
-
-/* 착지 중심부 스파크 코어 */
-.move-landing-core {
-    width: 45%;
-    height: 45%;
-    border-radius: 50%;
-    background-color: rgba(255, 255, 255, 0.9);
-    scale: 1.2;
-    opacity: 1;
-    transition-property: scale, opacity;
-    transition-duration: 0.24s, 0.24s;
-    transition-timing-function: ease-out, ease-out;
-}
-
-.move-landing-shockwave--play .move-landing-core {
-    scale: 0.1;
-    opacity: 0;
-}
-
-/* 착지 임팩트 기본 리플 (호환용) */
-.impact-ripple {
-    position: absolute;
-    width: 11.111%;
-    height: 10%;
-    border-radius: 50%;
-    border-width: 4px;
-    border-color: rgba(255, 255, 255, 0.8);
-    scale: 0.2;
-    opacity: 1;
-    picking-mode: ignore;
-    transition-property: scale, opacity, border-color;
-    transition-duration: 0.3s, 0.3s, 0.3s;
-    transition-timing-function: ease-out, ease-out, ease-out;
-}
-
-.impact-ripple--play {
-    scale: 1.6;
-    opacity: 0;
-    border-color: rgba(255, 255, 255, 0);
-}
-
-/* ══════════════════════════════════════════ */
-/* 고급 이펙트 (Shake, Vignette, Slash, Glow) */
-/* ══════════════════════════════════════════ */
-
-/* 1. 보드 흔들림 (Screen Shake) */
-.board-shake {
-    translate: 6px 6px;
-}
-
-/* 2. 장군 경고 테두리 (Check Vignette) */
-.danger-vignette {
-    position: absolute;
-    left: 0; right: 0; top: 0; bottom: 0;
-    picking-mode: ignore;
-    opacity: 0;
-    border-color: rgba(255, 30, 30, 0.8);
-    border-width: 8px;
-    border-radius: 18px;
-    transition-property: opacity;
-    transition-duration: 0.4s;
-    transition-timing-function: ease-in-out;
-}
-.danger-vignette--active {
-    opacity: 1;
-}
-
-/* 3. 고급 타격 베기 이펙트 (Crescent Slash) */
-.capture-slash {
-    position: absolute;
-    width: 11.111%;
-    height: 10%;
-    background-color: transparent;
-    /* 상단과 하단 보더만 주어 초승달(Crescent)/검기 형태를 만듭니다 */
-    border-top-width: 6px;
-    border-top-color: rgba(255, 40, 40, 1);
-    border-bottom-width: 2px;
-    border-bottom-color: rgba(255, 200, 200, 0.8);
-    border-radius: 50%;
-    rotate: -30deg;
-    scale: 0.2 0.2;
-    opacity: 1;
-    picking-mode: ignore;
-    transition-property: scale, opacity, rotate;
-    transition-duration: 0.35s, 0.35s, 0.35s;
-    transition-timing-function: ease-out, ease-in, ease-out;
-}
-.capture-slash--play {
-    scale: 3.5 0.15;
-    opacity: 0;
-    rotate: 45deg; /* 휘어지면서 베어내는 느낌 */
-}
-
-/* 4. 고급 소환 마법진 (Concentric Rings) */
-.spawn-glow {
-    position: absolute;
-    width: 11.111%;
-    height: 10%;
-    border-radius: 50%;
-    border-width: 2px;
-    border-color: rgba(100, 220, 255, 0.8);
-    background-color: rgba(100, 220, 255, 0.1);
-    scale: 0.1;
-    opacity: 1;
-    align-items: center;
-    justify-content: center;
-    picking-mode: ignore;
-    transition-property: scale, opacity;
-    transition-duration: 0.6s, 0.6s;
-    transition-timing-function: ease-out, ease-out;
-}
-.spawn-glow--play {
-    scale: 2.2;
-    opacity: 0;
-}
-
-/* 마법진 내부 코어 */
-.spawn-glow-inner {
-    width: 60%;
-    height: 60%;
-    border-radius: 50%;
-    background-color: rgba(200, 240, 255, 0.5);
-    border-width: 2px;
-    border-color: rgba(255, 255, 255, 0.9);
-    transition-property: scale, rotate;
-    transition-duration: 0.6s, 0.6s;
-    transition-timing-function: ease-out, linear;
-}
-.spawn-glow--play .spawn-glow-inner {
-    scale: 0.3;
-    rotate: 180deg;
-}
-
-/* ══════════════════════════════════════════ */
-/* 다이내믹 이펙트 컬러 (Side & Difficulty)   */
-/* ══════════════════════════════════════════ */
-
-/* 적군 (Han) - 고급스러운 매트 루비 버건디 */
-.effect-side-han.capture-slash {
-    border-top-color: var(--theme-han-light);
-    border-bottom-color: var(--theme-han-border);
-}
-.effect-side-han.spawn-glow {
-    border-color: rgba(186, 52, 52, 0.9);
-    background-color: rgba(186, 52, 52, 0.15);
-}
-.effect-side-han .spawn-glow-inner {
-    border-color: rgba(245, 215, 215, 0.9);
-    background-color: rgba(186, 52, 52, 0.5);
-}
-.effect-side-han.move-departure-ring {
-    border-color: rgba(186, 52, 52, 0.8);
-    background-color: rgba(186, 52, 52, 0.12);
-}
-.effect-side-han.move-landing-shockwave {
-    border-color: rgba(186, 52, 52, 0.95);
-    background-color: rgba(186, 52, 52, 0.25);
-}
-.effect-side-han .move-landing-core {
-    background-color: rgba(245, 205, 205, 0.95);
-}
-
-/* 아군 (Cho) - 난이도별 색상 변화 */
-
-/* 1. 하 (Easy) - 초록색 (Green) */
-.effect-side-cho.effect-diff-easy.capture-slash {
-    border-top-color: rgba(40, 255, 80, 1);
-    border-bottom-color: rgba(150, 255, 150, 0.8);
-}
-.effect-side-cho.effect-diff-easy.spawn-glow {
-    border-color: rgba(80, 255, 80, 0.9);
-    background-color: rgba(80, 255, 80, 0.15);
-}
-.effect-side-cho.effect-diff-easy .spawn-glow-inner {
-    border-color: rgba(200, 255, 200, 0.9);
-    background-color: rgba(100, 255, 100, 0.5);
-}
-.effect-side-cho.effect-diff-easy.move-departure-ring {
-    border-color: rgba(21, 115, 85, 0.8);
-    background-color: rgba(21, 115, 85, 0.12);
-}
-.effect-side-cho.effect-diff-easy.move-landing-shockwave {
-    border-color: rgba(34, 197, 94, 0.95);
-    background-color: rgba(34, 197, 94, 0.25);
-}
-.effect-side-cho.effect-diff-easy .move-landing-core {
-    background-color: rgba(187, 247, 208, 0.95);
-}
-
-/* 2. 중 (Normal) - 푸른색 (Blue, 기본 초나라 색상) */
-.effect-side-cho.effect-diff-normal.capture-slash {
-    border-top-color: rgba(40, 150, 255, 1);
-    border-bottom-color: rgba(150, 200, 255, 0.8);
-}
-.effect-side-cho.effect-diff-normal.spawn-glow {
-    border-color: rgba(100, 220, 255, 0.9);
-    background-color: rgba(100, 220, 255, 0.15);
-}
-.effect-side-cho.effect-diff-normal .spawn-glow-inner {
-    border-color: rgba(255, 255, 255, 0.9);
-    background-color: rgba(150, 230, 255, 0.5);
-}
-.effect-side-cho.effect-diff-normal.move-departure-ring {
-    border-color: rgba(29, 116, 178, 0.8);
-    background-color: rgba(29, 116, 178, 0.12);
-}
-.effect-side-cho.effect-diff-normal.move-landing-shockwave {
-    border-color: rgba(56, 189, 248, 0.95);
-    background-color: rgba(56, 189, 248, 0.25);
-}
-.effect-side-cho.effect-diff-normal .move-landing-core {
-    background-color: rgba(224, 242, 254, 0.95);
-}
-
-/* 3. 상 (Hard) - 보라색 (Purple) */
-.effect-side-cho.effect-diff-hard.capture-slash {
-    border-top-color: rgba(200, 40, 255, 1);
-    border-bottom-color: rgba(220, 150, 255, 0.8);
-}
-.effect-side-cho.effect-diff-hard.spawn-glow {
-    border-color: rgba(200, 100, 255, 0.9);
-    background-color: rgba(200, 100, 255, 0.15);
-}
-.effect-side-cho.effect-diff-hard .spawn-glow-inner {
-    border-color: rgba(240, 200, 255, 0.9);
-    background-color: rgba(220, 150, 255, 0.5);
-}
-.effect-side-cho.effect-diff-hard.move-departure-ring {
-    border-color: rgba(112, 44, 168, 0.8);
-    background-color: rgba(112, 44, 168, 0.12);
-}
-.effect-side-cho.effect-diff-hard.move-landing-shockwave {
-    border-color: rgba(192, 132, 252, 0.95);
-    background-color: rgba(192, 132, 252, 0.25);
-}
-.effect-side-cho.effect-diff-hard .move-landing-core {
-    background-color: rgba(243, 232, 255, 0.95);
-}
-
-/* 4. 극악 (Hell) - 미드나잇 건메탈 & 다크 티타늄 (Dark Gunmetal) */
-.effect-side-cho.effect-diff-hell.capture-slash {
-    border-top-color: rgba(39, 45, 60, 1);
-    border-bottom-color: rgba(148, 163, 184, 0.85);
-}
-.effect-side-cho.effect-diff-hell.spawn-glow {
-    border-color: rgba(79, 88, 110, 0.95);
-    background-color: rgba(39, 45, 60, 0.35);
-}
-.effect-side-cho.effect-diff-hell .spawn-glow-inner {
-    border-color: rgba(226, 232, 240, 0.95);
-    background-color: rgba(79, 88, 110, 0.6);
-}
-.effect-side-cho.effect-diff-hell.move-departure-ring {
-    border-color: rgba(39, 45, 60, 0.85);
-    background-color: rgba(39, 45, 60, 0.18);
-}
-.effect-side-cho.effect-diff-hell.move-landing-shockwave {
-    border-color: rgba(79, 88, 110, 0.95);
-    background-color: rgba(39, 45, 60, 0.35);
-}
-.effect-side-cho.effect-diff-hell .move-landing-core {
-    background-color: rgba(226, 232, 240, 0.95);
 }
 
 .callout-banner--visible {
@@ -2131,146 +1933,631 @@ Label, Button, TextField {
 }
 
 .callout-card-frame {
-    min-width: 290px;
-    width: fit-content;
-    padding: 24px 44px 22px 44px;
-    border-radius: 24px;
-    border-width: 4px;
+    position: relative;
+    overflow: hidden;
+    min-width: 380px;
+    padding: 36px 56px;
+    border-radius: 10px;
+    border-width: 3px;
+    border-color: var(--theme-callout-border);
+    background-color: var(--theme-callout-bg);
     align-items: center;
     justify-content: center;
-    flex-shrink: 0;
-    background-color: rgb(255, 255, 255);
     transition-property: scale, opacity;
-    transition-duration: 0.25s, 0.2s;
+    transition-duration: 0.24s, 0.2s;
     transition-timing-function: ease-out-back, linear;
 }
 
-/* ── 1. 아군 플레이어 (楚 / Cho) 행마 시: 난이도 Primary 테마 ── */
-.callout-banner--side-cho .callout-card-frame {
-    border-color: var(--theme-primary);
-    background-color: rgb(255, 255, 255);
+.callout-content {
+    align-items: center;
+    justify-content: center;
 }
 
-.callout-banner--side-cho .callout-hanja {
-    color: var(--theme-primary);
-}
-
-.callout-banner--side-cho .callout-divider-line {
-    background-color: var(--theme-primary);
-}
-
-.callout-banner--side-cho .callout-subtitle {
-    color: var(--theme-primary-dark);
-    background-color: var(--theme-primary-tint);
-    border-color: var(--theme-primary-border);
-}
-
-/* ── 2. 적군 AI (漢 / Han) 행마 시: 매트 루비 버건디 테마 ── */
-.callout-banner--side-han .callout-card-frame {
-    border-color: var(--theme-han-primary);
-    background-color: rgb(255, 255, 255);
-}
-
-.callout-banner--side-han .callout-hanja {
-    color: var(--theme-han-primary);
-}
-
-.callout-banner--side-han .callout-divider-line {
-    background-color: var(--theme-han-primary);
-}
-
-.callout-banner--side-han .callout-subtitle {
-    color: var(--theme-han-dark);
-    background-color: var(--theme-han-tint);
-    border-color: var(--theme-han-border);
-}
-
-/* ── 공통 타이포그래피 & 데코 ── */
 .callout-hanja {
-    font-size: 72px;
+    font-size: 62px;
     -unity-font-style: bold;
-    letter-spacing: 16px;
+    letter-spacing: 14px;
+    margin-right: -14px;
+    color: var(--theme-primary);
     -unity-text-align: middle-center;
-    margin-right: -16px;
-    margin-bottom: 4px;
-    white-space: nowrap;
 }
 
 .callout-divider-line {
-    width: 80%;
-    min-width: 140px;
+    width: 96px;
     height: 3px;
-    margin: 8px 0 12px 0;
-    border-radius: 2px;
+    background-color: var(--theme-primary-border);
+    margin: 18px 0;
 }
 
 .callout-subtitle {
-    font-size: 24px;
+    font-size: 27px;
+    -unity-font-style: bold;
+    padding: 7px 28px;
+    border-radius: 7px;
+    border-width: 1.5px;
+    border-color: var(--theme-primary-border);
+    background-color: var(--theme-primary-soft);
+    color: var(--theme-primary);
+    -unity-text-align: middle-center;
+}
+
+/* 멍군(應將) 또는 적 AI(漢) 장군 시 주홍 인장 톤 */
+.callout-banner--escape .callout-card-frame,
+.callout-banner--side-han .callout-card-frame {
+    border-color: rgb(158, 42, 43);
+}
+
+.callout-banner--escape .callout-hanja,
+.callout-banner--side-han .callout-hanja {
+    color: rgb(158, 42, 43);
+}
+
+.callout-banner--escape .callout-divider-line,
+.callout-banner--side-han .callout-divider-line {
+    background-color: rgba(158, 42, 43, 0.4);
+}
+
+.callout-banner--escape .callout-subtitle,
+.callout-banner--side-han .callout-subtitle {
+    border-color: rgba(158, 42, 43, 0.45);
+    background-color: rgba(158, 42, 43, 0.11);
+    color: rgb(158, 42, 43);
+}
+
+/* ════════════════════════════════════════════════════════════ */
+/* 4. 대국 결과 인라인 카드 (_13 ~ _16)                          */
+/* ════════════════════════════════════════════════════════════ */
+
+.game-play-screen.state--game-over .han-panel,
+.game-play-screen.state--game-over .cho-panel {
+    display: none;
+}
+
+.game-play-screen.state--game-over .board-area {
+    flex-grow: 1;
+    flex-shrink: 1;
+    min-height: 420px;
+    margin-bottom: 14px;
+}
+
+.game-over-inline-area {
     width: 100%;
+    flex-shrink: 0;
+}
+
+.game-over-inline-card {
+    width: 100%;
+    background-color: var(--theme-result-bg);
+    padding: 26px 28px;
+    flex-direction: column;
+}
+
+.inline-title-row {
+    flex-direction: column;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.inline-modal-title {
+    font-size: 48px;
     -unity-font-style: bold;
     letter-spacing: 3px;
-    -unity-text-align: middle-center;
-    white-space: nowrap;
-    padding: 6px 22px 5px 22px;
-    border-radius: 14px;
+    margin-bottom: 10px;
+}
+
+.inline-modal-title--win {
+    color: var(--theme-primary);
+}
+
+.inline-modal-title--lose {
+    color: rgb(139, 30, 30);
+}
+
+.inline-modal-title--draw {
+    color: rgb(127, 87, 11);
+}
+
+.inline-modal-badge {
+    font-size: 25px;
+    -unity-font-style: bold;
+    color: rgb(255, 255, 255);
+    background-color: var(--theme-primary);
+    border-radius: 7px;
+    padding: 6px 24px;
+}
+
+.inline-modal-badge--lose {
+    background-color: rgb(139, 30, 30);
+}
+
+.inline-modal-badge--draw {
+    background-color: rgb(127, 87, 11);
+}
+
+.inline-review-section {
+    background-color: var(--theme-reason-bg);
+    border-radius: 8px;
     border-width: 1.5px;
+    border-color: var(--theme-panel-border);
+    padding: 18px 22px;
+    margin-bottom: 18px;
 }
 
-/* ── 왕(王) 기물 경고 펄스 & 비콘 ── */
-.piece-container--danger {
-    scale: 1.18;
+.inline-review-desc {
+    font-size: 25px;
+    color: var(--ink-text);
+    white-space: normal;
 }
 
-.king-danger-beacon {
-    position: absolute;
-    width: 11.111%;
-    height: 10%;
-    border-radius: 50%;
-    border-width: 4px;
-    border-color: var(--theme-primary);
-    background-color: var(--theme-primary-hover);
-    scale: 0.7;
+.inline-stats-grid {
+    flex-direction: column;
+    margin-bottom: 20px;
+}
+
+.inline-stats-row {
+    flex-direction: row;
+    width: 100%;
+    height: 64px;
+}
+
+.inline-stats-row--bottom {
+    margin-top: 10px;
+}
+
+.inline-stat-chip {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 100%;
+    background-color: rgba(255, 255, 255, 0.88);
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: var(--theme-panel-border);
+    padding: 0 20px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.inline-stat-chip--right {
+    margin-left: 12px;
+}
+
+.inline-chip-label {
+    font-size: 23px;
+    color: var(--ink-subtext);
+}
+
+.inline-chip-value {
+    font-size: 25px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+}
+
+.inline-actions-row {
+    flex-direction: row;
+    width: 100%;
+    height: 92px;
+}
+
+.inline-action-btn {
+    flex-grow: 1;
+    flex-basis: 0;
+    height: 100%;
+    border-radius: 10px;
+    margin: 0;
+}
+
+.inline-btn-primary {
+    margin-right: 16px;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+.inline-btn-primary .bg-img-brush {
+    -unity-background-scale-mode: scale-and-crop;
     opacity: 1;
-    picking-mode: ignore;
-    transition-property: scale, opacity, border-color;
-    transition-duration: 0.55s, 0.55s, 0.55s;
-    transition-timing-function: ease-out, ease-out, ease-out;
 }
 
-.king-danger-beacon--play {
-    scale: 2.3;
-    opacity: 0;
-    border-color: rgba(255, 255, 255, 0);
+.inline-btn-primary-text {
+    font-size: 29px;
+    letter-spacing: 1.5px;
 }
 
-.king-danger-beacon.king-beacon--enemy {
-    border-color: rgba(186, 52, 52, 0.95);
-    background-color: rgba(186, 52, 52, 0.25);
+.inline-btn-secondary {
+    background-color: rgba(255, 255, 255, 0.90);
+    background-image: none;
+    border-width: 2px;
+    border-color: var(--theme-panel-border);
+    color: var(--ink-text);
+    font-size: 29px;
+    -unity-font-style: bold;
 }
 
-.king-escape-beacon {
+.inline-btn-secondary:hover,
+.inline-btn-secondary:hover:enabled {
+    background-color: rgb(242, 237, 230);
+    border-color: var(--theme-panel-border);
+}
+
+.inline-btn-secondary:active,
+.inline-btn-secondary:active:enabled {
+    background-color: rgb(236, 231, 224);
+    border-color: var(--theme-panel-border);
+}
+
+.inline-btn-secondary:focus,
+.inline-btn-secondary:focus:enabled {
+    border-color: var(--theme-panel-border);
+}
+
+/* ── 장기판 하단 상황 알림 이미지 배너 (docs/notice) ── */
+.status-toast {
     position: absolute;
-    width: 11.111%;
-    height: 10%;
-    border-radius: 50%;
-    border-width: 3.5px;
-    border-color: var(--theme-primary-light);
-    background-color: var(--theme-primary-tint);
-    scale: 0.7;
-    opacity: 1;
-    picking-mode: ignore;
-    transition-property: scale, opacity, border-color;
-    transition-duration: 0.45s, 0.45s, 0.45s;
-    transition-timing-function: ease-out, ease-out, ease-out;
-}
-
-.king-escape-beacon--play {
-    scale: 2.0;
+    left: 18px;
+    right: 18px;
+    bottom: 18px;
+    height: 102px;
+    border-radius: 8px;
+    border-width: 2px;
+    border-color: var(--theme-toast-cho-border);
+    background-color: rgb(252, 249, 243);
+    align-items: center;
+    justify-content: center;
+    visibility: hidden;
     opacity: 0;
-    border-color: rgba(255, 255, 255, 0);
 }
 
-.king-escape-beacon.king-beacon--enemy {
-    border-color: rgba(186, 52, 52, 0.85);
-    background-color: rgba(186, 52, 52, 0.15);
+.status-toast--visible {
+    visibility: visible;
+    opacity: 1;
+}
+
+.status-toast--han {
+    border-color: var(--theme-toast-han-border);
+}
+
+.status-toast-bg {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 6px;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.status-toast-veil {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 6px;
+    background-color: rgba(252, 249, 243, 0.18);
+}
+
+.status-toast-content {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    padding: 0 58px;
+}
+
+.status-toast-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 22px;
+    background-color: var(--theme-toast-cho-badge-bg);
+    color: var(--theme-toast-cho-badge-text);
+    font-size: 24px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-right: 14px;
+    flex-shrink: 0;
+}
+
+.status-toast--han .status-toast-badge {
+    background-color: var(--theme-toast-han-badge-bg);
+    color: var(--theme-toast-han-badge-text);
+}
+
+.status-toast-text {
+    font-size: 26px;
+    color: var(--theme-toast-cho-text);
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    flex-shrink: 1;
+    white-space: nowrap;
+}
+
+.status-toast--han .status-toast-text {
+    color: var(--theme-toast-han-text);
+}
+
+/* ════════════════════════════════════════════════════════════ */
+/* 5. 모달 오버레이 (규칙 / 일시정지 / 광고 로딩)                 */
+/* ════════════════════════════════════════════════════════════ */
+
+.modal-overlay {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(29, 28, 23, 0.56);
+    align-items: center;
+    justify-content: center;
+    padding: 36px;
+}
+
+.sumi-modal-card {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: var(--theme-panel-border);
+    background-color: var(--theme-panel-solid);
+    flex-direction: column;
+}
+
+.rule-modal-card {
+    max-width: 920px;
+    max-height: 86%;
+}
+
+.pause-modal-card {
+    max-width: 780px;
+}
+
+.sumi-modal-header {
+    position: relative;
+    overflow: hidden;
+    height: 98px;
+    padding: 0 28px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom-width: 2px;
+    border-bottom-color: var(--theme-panel-border);
+    background-color: var(--theme-panel-solid);
+}
+
+.sumi-modal-header-left {
+    flex-direction: row;
+    align-items: center;
+}
+
+.modal-seal-badge {
+    width: 52px;
+    height: 52px;
+    border-radius: 7px;
+    background-color: var(--han-primary);
+    color: rgb(255, 255, 255);
+    font-size: 28px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+    margin-right: 16px;
+}
+
+.sumi-modal-title {
+    font-size: 34px;
+    color: var(--ink-text);
+    -unity-font-style: bold;
+}
+
+.sumi-modal-stamp {
+    font-size: 26px;
+    color: var(--han-primary);
+    -unity-font-style: bold;
+    letter-spacing: 5px;
+}
+
+.sumi-modal-body {
+    position: relative;
+    overflow: hidden;
+    padding: 26px 28px 30px 28px;
+    flex-direction: column;
+    background-color: var(--theme-panel-solid);
+}
+
+.rule-modal-body {
+    flex-shrink: 1;
+}
+
+.rule-scroll-view {
+    width: 100%;
+    flex-shrink: 1;
+    margin-bottom: 22px;
+}
+
+.rule-item {
+    background-color: rgba(255, 255, 255, 0.92);
+    border-color: var(--theme-panel-border);
+    border-width: 1.5px;
+    border-radius: 8px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+}
+
+.rule-item-title {
+    font-size: 27px;
+    color: var(--theme-primary);
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+.rule-item-desc {
+    font-size: 24px;
+    color: var(--ink-text);
+    white-space: normal;
+}
+
+.modal-primary-btn {
+    height: 84px;
+    border-radius: 0;
+    background-color: rgba(0, 0, 0, 0);
+}
+
+#btn-continue {
+    height: 88px;
+    border-radius: 10px;
+}
+
+#btn-continue .bg-img-brush {
+    -unity-background-scale-mode: scale-and-crop;
+    opacity: 1;
+}
+
+.modal-primary-btn-text {
+    font-size: 30px;
+}
+
+.pause-btn-gap {
+    margin-bottom: 14px;
+}
+
+.pause-menu-btn {
+    width: 100%;
+    height: 78px;
+    border-radius: 10px;
+    border-width: 2px;
+    border-color: var(--theme-panel-border);
+    background-color: var(--theme-pause-btn-bg);
+    background-image: none;
+    color: var(--ink-text);
+    font-size: 27px;
+    -unity-font-style: bold;
+    margin: 0;
+}
+
+.pause-menu-btn:hover,
+.pause-menu-btn:hover:enabled {
+    background-color: var(--theme-pause-btn-hover);
+    border-color: var(--theme-panel-border);
+}
+
+.pause-menu-btn:active,
+.pause-menu-btn:active:enabled {
+    background-color: var(--theme-pause-btn-hover);
+    border-color: var(--theme-panel-border);
+}
+
+.pause-menu-btn:focus,
+.pause-menu-btn:focus:enabled {
+    border-color: var(--theme-panel-border);
+}
+
+.pause-menu-btn--accent {
+    color: var(--theme-primary);
+}
+
+.pause-menu-btn--danger {
+    border-color: rgba(92, 24, 26, 0.40);
+    color: var(--han-primary);
+}
+
+.pause-menu-btn--danger:hover,
+.pause-menu-btn--danger:hover:enabled,
+.pause-menu-btn--danger:active,
+.pause-menu-btn--danger:active:enabled,
+.pause-menu-btn--danger:focus,
+.pause-menu-btn--danger:focus:enabled {
+    background-color: rgba(92, 24, 26, 0.10);
+    border-color: rgba(92, 24, 26, 0.45);
+}
+
+/* ── 광고 로딩 오버레이 (_18 ~ _21) ── */
+.ad-loading-overlay {
+    background-color: rgba(20, 32, 46, 0.50);
+}
+
+.ad-loading-card {
+    position: relative;
+    overflow: hidden;
+    width: 560px;
+    border-radius: 16px;
+    border-width: 3px;
+    border-color: var(--theme-ad-card-border);
+    background-color: var(--theme-ad-card-bg);
+    padding: 58px 40px;
+    align-items: center;
+    justify-content: center;
+}
+
+.ad-loading-content {
+    width: 100%;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ad-spinner-box {
+    position: relative;
+    width: 104px;
+    height: 104px;
+    border-radius: 52px;
+    background-color: rgba(255, 255, 255, 0.78);
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.ad-spinner-track {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 52px;
+    border-width: 5px;
+    border-color: var(--theme-ad-track);
+}
+
+.ad-spinner-arc {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 52px;
+    border-top-width: 5px;
+    border-right-width: 5px;
+    border-bottom-width: 5px;
+    border-left-width: 5px;
+    border-top-color: var(--theme-ad-arc);
+    border-right-color: var(--theme-ad-arc);
+    border-bottom-color: rgba(0, 0, 0, 0);
+    border-left-color: rgba(0, 0, 0, 0);
+}
+
+.ad-spinner-hanja {
+    font-size: 32px;
+    -unity-font-style: bold;
+    color: var(--theme-ad-arc);
+    -unity-text-align: middle-center;
+}
+
+.ad-loading-text {
+    font-size: 44px;
+    -unity-font-style: bold;
+    color: var(--theme-ad-text);
+    -unity-text-align: middle-center;
+    margin-bottom: 20px;
+    white-space: normal;
+}
+
+.ad-loading-pill {
+    padding: 10px 26px;
+    border-radius: 8px;
+    border-width: 1.5px;
+    border-color: var(--theme-ad-pill-border);
+    background-color: var(--theme-ad-pill-bg);
+}
+
+.ad-loading-sub {
+    font-size: 24px;
+    -unity-font-style: bold;
+    color: var(--theme-ad-text);
+    -unity-text-align: middle-center;
 }

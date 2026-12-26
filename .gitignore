@@ -88,3 +88,6 @@ v1_mapping.txt
 /[Aa]ssets/Resources/AdMobSecrets.json*
 /[Aa]ssets/Resources/AdMobSecretConfig.asset*
 /scratch
+/docs/piece
+/docs/design
+/docs/notice

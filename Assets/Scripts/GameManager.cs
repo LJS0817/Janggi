@@ -46,8 +46,20 @@ namespace Janggi
             if (Instance == null) Instance = this;
             else if (Instance != this) Destroy(gameObject);
 
+#if UNITY_EDITOR
+            // 에디터에서는 activeBuildTarget 이 Android/iOS 여도 소프트웨어 sleep 오차(56~58fps) 방지를 위해 VSync 사용
+            QualitySettings.vSyncCount = 1;
+            Application.targetFrameRate = -1;
+#elif UNITY_WEBGL
+            // WebGL은 브라우저 requestAnimationFrame 주기에 맡겨야 프레임 저하/스터터가 없음
+            Application.targetFrameRate = -1;
+#elif UNITY_ANDROID || UNITY_IOS
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = 60;
+#else
+            QualitySettings.vSyncCount = 1;
+            Application.targetFrameRate = -1;
+#endif
         }
 
         private void OnEnable()
@@ -174,6 +186,7 @@ namespace Janggi
             // 1. 보드 및 왕/사 초기 배치 (gemini.md §4)
             _board = new Board();
             _board.SetupInitialPosition();
+            JanggiAIController.ResetHistory();
 
             // 2. 자원 및 손패 4장 초기화 (양측 모두 자신의 첫 턴 시작 시 0 + 2 = 2 코스트로 시작)
             _choState = new PlayerState(PlayerSide.Cho);
@@ -284,6 +297,7 @@ namespace Janggi
 
             var discardedType = _choState.Hand[handIndex];
             _choState.DiscardCard(handIndex);
+            JanggiAIController.NotifyPlayerDiscard();
 
             MobileHapticManager.Instance.Trigger(HapticType.Light);
 
@@ -380,7 +394,7 @@ namespace Janggi
                     var reviewData = new BoardReviewData { IsCheckmate = true, IsDraw = false, IsPlayerWin = isPlayerWin };
                     reviewData.RebuildExplanation();
                     
-                    _uiController.ShowStatus(LocalizationManager.Get("Msg_Checkmate_Winner", winner));
+                    _uiController.ShowStatus(LocalizationManager.Get("Msg_Checkmate_Winner", winner), isPlayerWin ? PlayerSide.Cho : PlayerSide.Han);
                     _uiController.ShowGameOverModal(isWin: isPlayerWin, isDraw: false, _aiDifficulty, _turnCount, _playerCaptures, _playerSummons, reviewData);
                     Debug.Log($"[Janggi] 왕이 직접 잡혔습니다! {winner} 승리!");
                     return;
@@ -431,7 +445,7 @@ namespace Janggi
                 }
 
                 var reviewData = GameRuleValidator.AnalyzeGameOver(_board, loserSide: nextTurn, isDraw: false, isPlayerWin: isPlayerWin);
-                _uiController.ShowStatus(LocalizationManager.Get("Msg_Checkmate_Winner", winner));
+                _uiController.ShowStatus(LocalizationManager.Get("Msg_Checkmate_Winner", winner), isPlayerWin ? PlayerSide.Cho : PlayerSide.Han);
                 _uiController.ShowGameOverModal(isWin: isPlayerWin, isDraw: false, _aiDifficulty, _turnCount, _playerCaptures, _playerSummons, reviewData);
                 Debug.Log($"[Janggi] 외통수! {winner} 승리!");
                 return;
@@ -492,7 +506,7 @@ namespace Janggi
                 string checkedSide = _currentTurn == PlayerSide.Cho
                     ? LocalizationManager.Get("Msg_Side_Cho_Short")
                     : LocalizationManager.Get("Msg_Side_Han_Short");
-                _uiController.ShowStatus(LocalizationManager.Get("Msg_Check_Warning", checkedSide));
+                _uiController.ShowStatus(LocalizationManager.Get("Msg_Check_Warning", checkedSide), _currentTurn.Opposite());
             }
             else
             {
@@ -519,12 +533,41 @@ namespace Janggi
 
         private IEnumerator ExecuteAITurnCoroutine()
         {
-            _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Thinking"));
-            yield return new WaitForSeconds(0.6f);
+            _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Thinking"), PlayerSide.Han);
+            yield return new WaitForSeconds(0.45f);
 
             if (_gameOver) yield break;
 
-            // 1단계: AI 소환 판단 (gemini.md §5 난이도별 소환)
+            // 0단계: AI 빌드업 패 버리기 (난이도별 차/포 탐색 리롤 및 자원 순환)
+            int discardsThisTurn = 0;
+            while (!_gameOver)
+            {
+                var (shouldDiscard, discardIdx) = JanggiAIController.DecideDiscard(
+                    _board, _hanState, _choState, _aiDifficulty, discardsThisTurn);
+
+                if (!shouldDiscard || discardIdx < 0 || discardIdx >= _hanState.Hand.Count)
+                    break;
+
+                var discardedType = _hanState.Hand[discardIdx];
+                if (!_hanState.DiscardCard(discardIdx))
+                    break;
+
+                discardsThisTurn++;
+                _uiController.RefreshPlayerPanels();
+
+                string discardedName = LocalizationManager.GetPieceName(discardedType, PlayerSide.Han);
+                string discardMsg = LocalizationManager.CurrentLanguage == Language.Korean
+                    ? $"적 AI(漢)가 [{discardedName}] 패 버리기! (남은 코스트: {_hanState.CurrentCost})"
+                    : $"Enemy AI discarded [{discardedName}]! (Cost: {_hanState.CurrentCost})";
+                _uiController.ShowStatus(discardMsg, PlayerSide.Han);
+
+                Debug.Log($"[Janggi] AI 패 버리기 #{discardsThisTurn}: {discardedType} -> 새 패: {_hanState.Hand[discardIdx]} (남은 코스트: {_hanState.CurrentCost})");
+                yield return new WaitForSeconds(0.32f);
+            }
+
+            if (_gameOver) yield break;
+
+            // 1단계: AI 소환 판단 (난이도별 빌드업 인내심 + 소환 스나이핑 + 전력 상한 관리)
             var (shouldSpawn, handIndex, spawnPos) = JanggiAIController.DecideSpawn(_board, _hanState, _choState, _aiDifficulty);
 
             if (shouldSpawn && handIndex >= 0 && handIndex < _hanState.Hand.Count)
@@ -540,7 +583,7 @@ namespace Janggi
 
                         _uiController.RefreshBoardPieces();
                         _uiController.RefreshPlayerPanels();
-                        _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Summoned", LocalizationManager.GetPieceName(aiNewPiece.Type, aiNewPiece.Side), _hanState.CurrentCost));
+                        _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Summoned", LocalizationManager.GetPieceName(aiNewPiece.Type, aiNewPiece.Side), _hanState.CurrentCost), PlayerSide.Han);
 
                         Debug.Log($"[Janggi] AI {pieceType} 소환 완료 (소모: {pieceType.GetCost()}, 남은 코스트: {_hanState.CurrentCost})");
                         yield return new WaitForSeconds(0.5f);
@@ -564,7 +607,7 @@ namespace Janggi
 
             if (bestPiece != null)
             {
-                _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Moved", LocalizationManager.GetPieceName(bestPiece.Type, bestPiece.Side)));
+                _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Moved", LocalizationManager.GetPieceName(bestPiece.Type, bestPiece.Side)), PlayerSide.Han);
                 yield return new WaitForSeconds(0.3f);
 
                 ExecuteMove(bestPiece, bestTargetPos);

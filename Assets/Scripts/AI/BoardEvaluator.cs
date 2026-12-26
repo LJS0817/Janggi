@@ -5,74 +5,256 @@ namespace Janggi.AI
 {
     /// <summary>
     /// 장기 보드 상태를 정량적으로 평가하는 엔진.
-    /// 기물 가치(차>포>마/상>졸), 위치 가중치, 장군/외통수, 스폰 블로킹을 평가합니다.
+    /// 기물 가치(차>포>마>상=사>졸), 차 개방열/궁성 조준, 포 다리·궁성 압박,
+    /// 왕 안전도, 스폰 블로킹을 고속 평가합니다.
     /// </summary>
     public static class BoardEvaluator
     {
         public const int CheckmateScore = 99999;
-        public const int CheckBonus = 50;
+        public const int CheckBonus = 55;
 
         /// <summary>
-        /// 기물의 기본 점수 (장기 표준 가치 기반)
-        /// 차(130) > 포(70) > 마(50) > 상(30) = 사(30) > 졸(20)
+        /// 기물의 기본 점수 (장기 덱빌딩 밸런스 반영)
+        /// 차(145) > 포(78) > 마(52) > 상(34) > 사(30) > 졸(18)
         /// </summary>
         public static int GetPieceValue(PieceType type)
         {
             switch (type)
             {
                 case PieceType.King:     return 10000;
-                case PieceType.Chariot:  return 130;
-                case PieceType.Cannon:   return 70;
-                case PieceType.Horse:    return 50;
-                case PieceType.Elephant: return 30;
+                case PieceType.Chariot:  return 145;
+                case PieceType.Cannon:   return 78;
+                case PieceType.Horse:    return 52;
+                case PieceType.Elephant: return 34;
                 case PieceType.Advisor:  return 30;
-                case PieceType.Pawn:     return 20;
+                case PieceType.Pawn:     return 18;
                 default:                 return 0;
             }
         }
 
         /// <summary>
-        /// 특정 진영(forSide)의 관점에서 현재 보드의 점수를 계산합니다. (점수가 높을수록 유리)
+        /// 외통수 판정을 포함한 전체 보드 평가 (외부 단일 평가용).
         /// </summary>
         public static int Evaluate(Board board, PlayerSide forSide)
         {
             var oppositeSide = forSide.Opposite();
 
-            // 1. 외통수(체크메이트) 판정
             if (GameRuleValidator.IsCheckmate(board, oppositeSide))
-                return CheckmateScore; // 내가 승리
+                return CheckmateScore;
 
             if (GameRuleValidator.IsCheckmate(board, forSide))
-                return -CheckmateScore; // 내가 패배
+                return -CheckmateScore;
+
+            return EvaluateFast(board, forSide, includeCheckBonus: true);
+        }
+
+        /// <summary>
+        /// 탐색 리프 노드용 고속 평가 (IsCheckmate 전체 합법수 생성을 생략하여 10~20배 빠름).
+        /// </summary>
+        public static int EvaluateFast(Board board, PlayerSide forSide, bool includeCheckBonus = false)
+        {
+            var oppositeSide = forSide.Opposite();
+            var myKing = board.FindKing(forSide);
+            var enemyKing = board.FindKing(oppositeSide);
+
+            if (enemyKing == null) return CheckmateScore;
+            if (myKing == null) return -CheckmateScore;
 
             int score = 0;
-
-            // 3. 기물 점수 및 위치 가중치 합산
+            int myMaterial = 0;
+            int enemyMaterial = 0;
             var allPieces = board.GetAllPieces();
-            foreach (var piece in allPieces)
+
+            for (int i = 0; i < allPieces.Count; i++)
             {
-                int pieceScore = GetPieceValue(piece.Type) + GetPositionBonus(board, piece);
+                var piece = allPieces[i];
+                var targetKing = piece.Side == forSide ? enemyKing : myKing;
+                int baseVal = GetPieceValue(piece.Type);
+                int pieceScore = baseVal + GetPositionBonus(board, piece, targetKing);
 
                 if (piece.Side == forSide)
+                {
                     score += pieceScore;
+                    if (piece.Type != PieceType.King) myMaterial += baseVal;
+                }
                 else
+                {
                     score -= pieceScore;
+                    if (piece.Type != PieceType.King) enemyMaterial += baseVal;
+                }
             }
 
-            // 4. 장군 보너스
-            if (GameRuleValidator.IsInCheck(board, oppositeSide))
-                score += CheckBonus; // 상대에게 장군을 침
+            // 궁성 주변 적 위협 밀집도 (왕 안전도)
+            score -= EvaluateKingDanger(board, myKing, oppositeSide);
+            score += EvaluateKingDanger(board, enemyKing, forSide);
 
-            if (GameRuleValidator.IsInCheck(board, forSide))
-                score -= CheckBonus; // 내가 장군을 당함
+            // 우세 시 종반 마무리 압박(Mop-up Evaluation):
+            // 기물 점수 +160 이상(2기 이상 공격 기물 우세)일 때만 완만하게(최대 48) 적용해
+            // 일반 전술/스나이핑 경계를 왜곡하지 않으면서 우세 국면의 빠른 외통수 전환을 유도합니다.
+            int materialDiff = myMaterial - enemyMaterial;
+            if (materialDiff >= 160)
+            {
+                score += EvaluateMopUpPressure(allPieces, forSide, enemyKing, materialDiff);
+            }
+            else if (materialDiff <= -160)
+            {
+                score -= EvaluateMopUpPressure(allPieces, oppositeSide, myKing, -materialDiff);
+            }
+
+            if (includeCheckBonus)
+            {
+                if (GameRuleValidator.IsInCheck(board, oppositeSide))
+                    score += CheckBonus;
+                if (GameRuleValidator.IsInCheck(board, forSide))
+                    score -= CheckBonus;
+            }
 
             return score;
         }
 
         /// <summary>
-        /// 기물의 위치 및 방어 상태에 따른 전술적 보너스 점수를 계산합니다.
+        /// 제로-할당(Zero-Allocation) 종반 마무리 압박 평가.
+        /// 공격 기물 2기 이상 + 기물 우세(+160 이상)일 때만 작동하며, 최대 48점 상한으로
+        /// 일반 전술·스폰 블로킹·스나이핑 경계를 방해하지 않고 우세 국면을 외통수로 유도합니다.
         /// </summary>
-        private static int GetPositionBonus(Board board, Piece piece)
+        private static int EvaluateMopUpPressure(System.Collections.Generic.List<Piece> allPieces, PlayerSide winningSide, Piece losingKing, int advantage)
+        {
+            if (losingKing == null) return 0;
+
+            int pressure = 0;
+            int attackerCount = 0;
+            var kp = losingKing.Position;
+
+            for (int i = 0; i < allPieces.Count; i++)
+            {
+                var p = allPieces[i];
+                if (p.Side != winningSide) continue;
+                if (p.Type == PieceType.King || p.Type == PieceType.Advisor) continue;
+
+                attackerCount++;
+                int dCol = Math.Abs(p.Position.Col - kp.Col);
+                int dRow = Math.Abs(p.Position.Row - kp.Row);
+                int dist = dCol + dRow;
+
+                switch (p.Type)
+                {
+                    case PieceType.Chariot:
+                        pressure += Math.Max(0, 10 - dist);
+                        if (dRow <= 1 || dCol <= 1) pressure += 4;
+                        break;
+                    case PieceType.Cannon:
+                    case PieceType.Horse:
+                        pressure += Math.Max(0, 9 - dist);
+                        break;
+                    case PieceType.Elephant:
+                    case PieceType.Pawn:
+                        pressure += Math.Max(0, 7 - dist) / 2;
+                        break;
+                }
+            }
+
+            // 단독 1기만으로는 외통수 몰이가 불완전하므로 2기 이상 공격 기물 보유 시에만 발동
+            if (attackerCount < 2) return 0;
+
+            int backRow = (losingKing.Side == PlayerSide.Cho) ? 0 : 9;
+            if (kp.Row == backRow) pressure += 8;
+            if (kp.Col == 3 || kp.Col == 5) pressure += 4;
+
+            double scale = Math.Min(1.5, advantage / 180.0);
+            int total = (int)Math.Round(pressure * scale);
+            return Math.Min(48, total);
+        }
+
+        /// <summary>
+        /// 왕 주변 3칸 이내 적 공격 기물들의 압박도를 계산합니다.
+        /// </summary>
+        private static int EvaluateKingDanger(Board board, Piece king, PlayerSide attackerSide)
+        {
+            if (king == null) return 0;
+
+            int danger = 0;
+            int nearbyAttackers = 0;
+            var kp = king.Position;
+            var attackers = board.GetPiecesBySide(attackerSide);
+
+            for (int i = 0; i < attackers.Count; i++)
+            {
+                var atk = attackers[i];
+                if (atk.Type == PieceType.King || atk.Type == PieceType.Advisor) continue;
+
+                int dist = Math.Abs(atk.Position.Col - kp.Col) + Math.Abs(atk.Position.Row - kp.Row);
+                switch (atk.Type)
+                {
+                    case PieceType.Chariot:
+                        if (atk.Position.Col == kp.Col || atk.Position.Row == kp.Row)
+                        {
+                            int blockers = CountPiecesBetween(board, atk.Position, kp);
+                            if (blockers == 0) danger += 36;
+                            else if (blockers == 1) danger += 18;
+                        }
+                        if (dist <= 4) { danger += 16; nearbyAttackers++; }
+                        break;
+
+                    case PieceType.Cannon:
+                        if (atk.Position.Col == kp.Col || atk.Position.Row == kp.Row)
+                        {
+                            int blockers = CountPiecesBetween(board, atk.Position, kp);
+                            if (blockers == 1) danger += 32; // 포다리 1개 = 즉시 장군 위협선
+                            else if (blockers == 2) danger += 12;
+                        }
+                        if (dist <= 5) { danger += 10; nearbyAttackers++; }
+                        break;
+
+                    case PieceType.Horse:
+                        if (dist <= 3) { danger += 18; nearbyAttackers++; }
+                        else if (dist <= 4) danger += 8;
+                        break;
+
+                    case PieceType.Elephant:
+                        if (dist <= 4) { danger += 10; nearbyAttackers++; }
+                        break;
+
+                    case PieceType.Pawn:
+                        if (dist <= 2) { danger += 14; nearbyAttackers++; }
+                        break;
+                }
+            }
+
+            // 다중 공격 기물이 동시에 궁성을 압박할 때 시너지 가중치
+            if (nearbyAttackers >= 2)
+                danger += nearbyAttackers * 12;
+
+            return danger;
+        }
+
+        private static int CountPiecesBetween(Board board, BoardPosition a, BoardPosition b)
+        {
+            int count = 0;
+            if (a.Col == b.Col)
+            {
+                int minR = Math.Min(a.Row, b.Row);
+                int maxR = Math.Max(a.Row, b.Row);
+                for (int r = minR + 1; r < maxR; r++)
+                {
+                    if (board.HasPieceAt(new BoardPosition(a.Col, r))) count++;
+                }
+            }
+            else if (a.Row == b.Row)
+            {
+                int minC = Math.Min(a.Col, b.Col);
+                int maxC = Math.Max(a.Col, b.Col);
+                for (int c = minC + 1; c < maxC; c++)
+                {
+                    if (board.HasPieceAt(new BoardPosition(c, a.Row))) count++;
+                }
+            }
+            return count;
+        }
+
+        /// <summary>
+        /// 기물의 위치 및 방어/공격 상태에 따른 전술적 보너스 점수를 계산합니다.
+        /// </summary>
+        private static int GetPositionBonus(Board board, Piece piece, Piece enemyKing)
         {
             int bonus = 0;
             var pos = piece.Position;
@@ -81,102 +263,139 @@ namespace Janggi.AI
             // 1. 궁성 내 수비력 평가
             if (piece.Type == PieceType.King)
             {
-                // 왕은 궁성 중앙(4, 1 or 4, 8)에 있을 때 가장 안전함
                 int idealRow = isHan ? 8 : 1;
-                if (pos.Col == 4 && pos.Row == idealRow) bonus += 5;
-                
-                // 사(Advisor)가 왕 주변에 있는지 확인 (수비력 가산점)
+                if (pos.Col == 4 && pos.Row == idealRow) bonus += 8;
+                else if (pos.Row == (isHan ? 9 : 0)) bonus += 4;
+
                 int advisorDefenders = 0;
                 var myPieces = board.GetPiecesBySide(piece.Side);
-                foreach (var p in myPieces)
+                for (int i = 0; i < myPieces.Count; i++)
                 {
-                    if (p.Type == PieceType.Advisor && Math.Abs(p.Position.Col - pos.Col) <= 1 && Math.Abs(p.Position.Row - pos.Row) <= 1)
+                    var p = myPieces[i];
+                    if (p.Type == PieceType.Advisor &&
+                        Math.Abs(p.Position.Col - pos.Col) <= 1 &&
+                        Math.Abs(p.Position.Row - pos.Row) <= 1)
                     {
                         advisorDefenders++;
                     }
                 }
-                bonus += advisorDefenders * 5; // 수비 비중을 다소 낮춤 (공격 유도)
+                bonus += advisorDefenders * 7;
+                return bonus;
             }
-            else if (piece.Type == PieceType.Advisor)
+
+            if (piece.Type == PieceType.Advisor)
             {
-                // 사는 궁성 내에 머무르는 것이 좋음
                 int centerRow = isHan ? 8 : 1;
                 if (pos.Col >= 3 && pos.Col <= 5 && Math.Abs(pos.Row - centerRow) <= 1)
-                    bonus += 5;
+                    bonus += 6;
+                return bonus;
             }
+
             // 2. 공격 기물 위치 평가
-            else
+            if (pos.Col >= 3 && pos.Col <= 5)
             {
-                // 중앙(Col 3,4,5) 장악 보너스
-                if (pos.Col >= 3 && pos.Col <= 5)
-                {
-                    bonus += 10; // 중앙 장악 중요도 상향
-                }
+                bonus += 10;
+            }
 
-                switch (piece.Type)
-                {
-                    case PieceType.Pawn:
-                        // 졸/병은 전진할수록, 그리고 뭉쳐있을수록 가치가 올라감
-                        if (!isHan)
-                            bonus += pos.Row * 3; // 위로 전진 가중치 상향
-                        else
-                            bonus += (9 - pos.Row) * 3;
-                        
-                        // 졸끼리 인접해 있으면 수비/공격 보너스 (Linked Pawns)
-                        var myPieces = board.GetPiecesBySide(piece.Side);
-                        foreach (var p in myPieces)
+            switch (piece.Type)
+            {
+                case PieceType.Pawn:
+                    int advance = isHan ? (9 - pos.Row) : pos.Row;
+                    bonus += advance * 3;
+                    if (pos.Row == (isHan ? 6 : 3)) bonus -= 4; // 소환선 미전개 소폭 감점
+                    // 적 궁성 근처 침투 보너스
+                    if ((isHan && pos.Row <= 2 && pos.Col >= 3 && pos.Col <= 5) ||
+                        (!isHan && pos.Row >= 7 && pos.Col >= 3 && pos.Col <= 5))
+                    {
+                        bonus += 14;
+                    }
+                    break;
+
+                case PieceType.Horse:
+                    // 마는 중앙 진출 및 적 궁성 3~4칸 거리에서 매우 강력
+                    if (pos.Row >= 3 && pos.Row <= 6) bonus += 16;
+                    else if ((isHan && pos.Row >= 7 && pos.Row <= 8) || (!isHan && pos.Row >= 1 && pos.Row <= 2)) bonus += 6;
+                    if ((isHan && pos.Row <= 3) || (!isHan && pos.Row >= 6)) bonus += 14;
+                    if (pos.Col == 0 || pos.Col == 8) bonus -= 7;
+                    if (pos.Row == (isHan ? 9 : 0)) bonus -= 12; // 최후방 미전개 정체 감점 강화
+                    break;
+
+                case PieceType.Elephant:
+                    if (pos.Row >= 3 && pos.Row <= 6) bonus += 12;
+                    else if ((isHan && pos.Row >= 7 && pos.Row <= 8) || (!isHan && pos.Row >= 1 && pos.Row <= 2)) bonus += 5;
+                    if (pos.Col == 0 || pos.Col == 8) bonus -= 6;
+                    if (pos.Row == (isHan ? 9 : 0)) bonus -= 10; // 최후방 미전개 정체 감점 강화
+                    break;
+
+                case PieceType.Chariot:
+                    // 차는 적 진영 침투 + 개방된 열 장악 + 적 왕과 같은 행/열 압박이 핵심
+                    if ((isHan && pos.Row <= 3) || (!isHan && pos.Row >= 6))
+                        bonus += 28;
+                    else if (pos.Row >= 4 && pos.Row <= 5)
+                        bonus += 18;
+
+                    // 최후방 구석 정체 감점 (적극 전개 유도)
+                    if (pos.Row == (isHan ? 9 : 0))
+                        bonus -= 14;
+
+                    // 실제 개방열 검사 (같은 열에 아군 기물이 적을수록 기동성 상승)
+                    bool openFile = true;
+                    for (int r = 1; r <= 8; r++)
+                    {
+                        if (r == pos.Row) continue;
+                        var p = board.GetPieceAt(new BoardPosition(pos.Col, r));
+                        if (p != null && p.Side == piece.Side && p.Type == PieceType.Pawn)
                         {
-                            if (p != piece && p.Type == PieceType.Pawn)
-                            {
-                                if (Math.Abs(p.Position.Col - pos.Col) <= 1 && Math.Abs(p.Position.Row - pos.Row) <= 1)
-                                {
-                                    bonus += 3;
-                                }
-                            }
+                            openFile = false;
+                            break;
                         }
-                        break;
+                    }
+                    if (openFile) bonus += 12;
 
-                    case PieceType.Horse:
-                    case PieceType.Elephant:
-                        // 마/상은 중앙 진출 시 활약도 증가 (Row 3~6)
-                        if (pos.Row >= 3 && pos.Row <= 6)
-                            bonus += 15; // 공격적 진출 보너스 상향
-                        
-                        // 가장자리에 있으면 감점 (이동 반경 제한)
-                        if (pos.Col == 0 || pos.Col == 8)
-                            bonus -= 5;
-                        break;
+                    // 적 왕과 같은 열 또는 행 조준 보너스
+                    if (enemyKing != null && (pos.Col == enemyKing.Position.Col || pos.Row == enemyKing.Position.Row))
+                        bonus += 14;
+                    break;
 
-                    case PieceType.Chariot:
-                        // 차는 적 진영 깊숙이 침투 시 높은 점수 (적 궁성 위협)
-                        if (isHan && pos.Row <= 3)
-                            bonus += 30; // 침투 보너스 대폭 상향
-                        else if (!isHan && pos.Row >= 6)
-                            bonus += 30;
-                        
-                        // 차가 개방된 열(앞에 기물이 없는 열)에 있으면 보너스
-                        bonus += 10;
-                        break;
-
-                    case PieceType.Cannon:
-                        // 포는 궁성 주변 조준 또는 중앙 조준 시 가치 상승
-                        if (pos.Col >= 3 && pos.Col <= 5)
-                            bonus += 15; // 공격적 조준 보너스 상향
-                        
-                        // 포는 아군 진영에 있을 때 방어 포대로서 가치가 높음
-                        if ((isHan && pos.Row >= 6) || (!isHan && pos.Row <= 3))
-                            bonus += 3; // 수비적 위치는 상대적으로 가치 하락
-                        break;
-                }
+                case PieceType.Cannon:
+                    // 포는 중앙열(3~5) 및 적 궁성 직선 조준 시 가치 급상승
+                    if (pos.Col >= 3 && pos.Col <= 5) bonus += 16;
+                    if (enemyKing != null && (pos.Col == enemyKing.Position.Col || pos.Row == enemyKing.Position.Row))
+                    {
+                        int between = CountPiecesBetween(board, pos, enemyKing.Position);
+                        if (between == 1) bonus += 24; // 다리 1개 확보 = 즉시 장군 위협
+                        else if (between == 0) bonus += 8;
+                    }
+                    if ((isHan && pos.Row >= 5 && pos.Row <= 7) || (!isHan && pos.Row >= 2 && pos.Row <= 4))
+                        bonus += 6;
+                    break;
             }
 
-            // 상대 소환 구역 점거(스폰 블로킹) 보너스
-            if (piece.Type != PieceType.King && piece.Type != PieceType.Advisor && IsBlockingOpponentSpawn(piece))
-            {
-                bonus += 20; // 스폰 블로킹 보너스 대폭 상향 (공격 압박 유도)
-            }
+            // 상대 핵심 소환 구역 점거(스폰 블로킹) 보너스 (기물 가치에 맞춰 차등: 차/포를 적 졸 소환선에 무리하게 세우지 않음)
+            bonus += GetSpawnBlockingBonus(piece);
 
             return bonus;
+        }
+
+        private static int GetSpawnBlockingBonus(Piece piece)
+        {
+            var pos = piece.Position;
+            if (piece.Side == PlayerSide.Han)
+            {
+                // 초 포진지(2곳뿐) 점거는 매우 높은 가치
+                if (pos == new BoardPosition(1, 2) || pos == new BoardPosition(7, 2)) return 18;
+                // 초 1선(차/마/상 소환선) 점거
+                if (pos.Row == 0) return 10;
+                // 초 4선(졸 소환선): 차/포를 세우면 1코스트 졸 스나이핑에 취약하므로 저가 기물에만 소폭 가산
+                if (pos.Row == 3 && piece.Type != PieceType.Chariot && piece.Type != PieceType.Cannon) return 5;
+            }
+            else
+            {
+                if (pos == new BoardPosition(1, 7) || pos == new BoardPosition(7, 7)) return 18;
+                if (pos.Row == 9) return 10;
+                if (pos.Row == 6 && piece.Type != PieceType.Chariot && piece.Type != PieceType.Cannon) return 5;
+            }
+            return 0;
         }
 
         /// <summary>
@@ -187,14 +406,12 @@ namespace Janggi.AI
             var pos = piece.Position;
             if (piece.Side == PlayerSide.Han)
             {
-                // 한(AI) 기물이 초(플레이어) 소환 구역에 위치하는지
                 if (pos.Row == 3) return true; // 초의 졸 소환선 (4선)
                 if (pos.Row == 0) return true; // 초의 차/마/상 소환선 (1선)
                 if (pos == new BoardPosition(1, 2) || pos == new BoardPosition(7, 2)) return true; // 초 포진지
             }
             else
             {
-                // 초 기물이 한 소환 구역에 위치하는지
                 if (pos.Row == 6) return true; // 한의 졸 소환선 (6선)
                 if (pos.Row == 9) return true; // 한의 차/마/상 소환선 (9선)
                 if (pos == new BoardPosition(1, 7) || pos == new BoardPosition(7, 7)) return true; // 한 포진지

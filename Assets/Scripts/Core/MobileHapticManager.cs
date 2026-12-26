@@ -25,10 +25,18 @@ namespace Janggi.Core
         private const string PrefKey_Haptic = "Setting_HapticEnabled";
 
         private static MobileHapticManager _instance;
+        private static bool _isQuitting;
+
+        public static bool HasInstance => _instance != null && !_isQuitting;
+
         public static MobileHapticManager Instance
         {
             get
             {
+                if (_isQuitting)
+                {
+                    return null;
+                }
                 if (_instance == null)
                 {
                     var go = new GameObject("MobileHapticManager");
@@ -36,6 +44,26 @@ namespace Janggi.Core
                     DontDestroyOnLoad(go);
                 }
                 return _instance;
+            }
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            _instance = null;
+            _isQuitting = false;
+        }
+
+        private void OnApplicationQuit()
+        {
+            _isQuitting = true;
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this)
+            {
+                _instance = null;
             }
         }
 
