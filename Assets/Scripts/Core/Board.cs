@@ -8,13 +8,33 @@ namespace Janggi.Core
     /// </summary>
     public class Board
     {
+        public readonly struct MoveUndo
+        {
+            public readonly Piece Piece;
+            public readonly BoardPosition From;
+            public readonly BoardPosition To;
+            public readonly Piece Captured;
+
+            public MoveUndo(Piece piece, BoardPosition from, BoardPosition to, Piece captured)
+            {
+                Piece = piece;
+                From = from;
+                To = to;
+                Captured = captured;
+            }
+        }
+
         private readonly Piece[,] _grid;
         private readonly List<Piece> _allPieces;
+        private Piece _choKing;
+        private Piece _hanKing;
+
+        public IReadOnlyList<Piece> RawPieces => _allPieces;
 
         public Board()
         {
             _grid = new Piece[BoardPosition.MaxCol, BoardPosition.MaxRow];
-            _allPieces = new List<Piece>();
+            _allPieces = new List<Piece>(24);
         }
 
         /// <summary>
@@ -23,13 +43,20 @@ namespace Janggi.Core
         public Board Clone()
         {
             var clone = new Board();
-            foreach (var piece in _allPieces)
+            int count = _allPieces.Count;
+            for (int i = 0; i < count; i++)
             {
+                var piece = _allPieces[i];
                 if (piece.IsAlive)
                 {
                     var clonedPiece = new Piece(piece.Type, piece.Side, piece.Position);
                     clone._grid[clonedPiece.Position.Col, clonedPiece.Position.Row] = clonedPiece;
                     clone._allPieces.Add(clonedPiece);
+                    if (clonedPiece.Type == PieceType.King)
+                    {
+                        if (clonedPiece.Side == PlayerSide.Cho) clone._choKing = clonedPiece;
+                        else clone._hanKing = clonedPiece;
+                    }
                 }
             }
             return clone;
@@ -97,10 +124,19 @@ namespace Janggi.Core
         /// </summary>
         public Piece FindKing(PlayerSide side)
         {
-            foreach (var piece in _allPieces)
+            var cached = side == PlayerSide.Cho ? _choKing : _hanKing;
+            if (cached != null && cached.IsAlive) return cached;
+
+            int count = _allPieces.Count;
+            for (int i = 0; i < count; i++)
             {
+                var piece = _allPieces[i];
                 if (piece.IsAlive && piece.Type == PieceType.King && piece.Side == side)
+                {
+                    if (side == PlayerSide.Cho) _choKing = piece;
+                    else _hanKing = piece;
                     return piece;
+                }
             }
             return null;
         }
@@ -134,6 +170,11 @@ namespace Janggi.Core
             _grid[pos.Col, pos.Row] = piece;
             if (!_allPieces.Contains(piece))
                 _allPieces.Add(piece);
+            if (piece.Type == PieceType.King)
+            {
+                if (piece.Side == PlayerSide.Cho) _choKing = piece;
+                else _hanKing = piece;
+            }
         }
 
         /// <summary>
@@ -171,6 +212,31 @@ namespace Janggi.Core
             _grid[to.Col, to.Row] = piece;
 
             return captured;
+        }
+
+        /// <summary>
+        /// 시뮬레이션용 인플레이스 이동 (Board.Clone() 없이 실행 후 UndoMove로 100% 원복).
+        /// </summary>
+        public MoveUndo MakeMove(Piece piece, BoardPosition to)
+        {
+            var from = piece.Position;
+            var captured = MovePiece(piece, to);
+            return new MoveUndo(piece, from, to, captured);
+        }
+
+        /// <summary>
+        /// MakeMove로 수행한 이동을 보드 상태·기물 좌표·생존 상태까지 그대로 원복합니다.
+        /// </summary>
+        public void UndoMove(in MoveUndo undo)
+        {
+            _grid[undo.To.Col, undo.To.Row] = undo.Captured;
+            if (undo.Captured != null)
+            {
+                undo.Captured.IsAlive = true;
+            }
+
+            undo.Piece.Position = undo.From;
+            _grid[undo.From.Col, undo.From.Row] = undo.Piece;
         }
 
         // ──────────────────────────────────────────────

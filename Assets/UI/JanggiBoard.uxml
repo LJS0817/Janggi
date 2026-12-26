@@ -242,6 +242,7 @@
                         <ui:VisualElement name="grid-background" class="grid-background" picking-mode="Ignore"/>
                         <ui:VisualElement name="intersections-grid" class="intersections-grid"/>
                         <ui:VisualElement name="piece-layer" class="piece-layer" picking-mode="Ignore"/>
+                        <ui:VisualElement name="hint-overlay-layer" class="hint-overlay-layer" picking-mode="Ignore"/>
                     </ui:VisualElement>
                     <ui:VisualElement name="danger-vignette" class="danger-vignette" picking-mode="Ignore"/>
 
@@ -256,16 +257,16 @@
                             </ui:VisualElement>
                         </ui:VisualElement>
                     </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
 
-                    <!-- 장기판 하단 상황 알림 배너 (docs/notice 난이도별 4종 × 초/한) -->
-                    <ui:VisualElement name="status-toast" class="status-toast status-toast--cho" picking-mode="Ignore">
-                        <ui:VisualElement name="status-toast-bg" class="status-toast-bg" picking-mode="Ignore"/>
-                        <ui:VisualElement class="status-toast-veil" picking-mode="Ignore"/>
-                        <ui:VisualElement class="status-toast-content" picking-mode="Ignore">
-                            <ui:Label name="status-toast-badge" text="楚" class="status-toast-badge" picking-mode="Ignore"/>
-                            <ui:Label name="status-toast-label" text="" class="status-toast-text" picking-mode="Ignore"/>
-                        </ui:VisualElement>
-                    </ui:VisualElement>
+            <!-- 독립 상황 알림 배너 슬롯 (장기판/패널과 겹침 없음) -->
+            <ui:VisualElement name="status-toast" class="status-toast status-toast--cho" picking-mode="Ignore">
+                <ui:VisualElement name="status-toast-bg" class="status-toast-bg" picking-mode="Ignore"/>
+                <ui:VisualElement class="status-toast-veil" picking-mode="Ignore"/>
+                <ui:VisualElement class="status-toast-content" picking-mode="Ignore">
+                    <ui:Label name="status-toast-badge" text="楚" class="status-toast-badge" picking-mode="Ignore"/>
+                    <ui:Label name="status-toast-label" text="" class="status-toast-text" picking-mode="Ignore"/>
                 </ui:VisualElement>
             </ui:VisualElement>
 

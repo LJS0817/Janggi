@@ -1431,11 +1431,10 @@ namespace Janggi.AI
                 for (int i = 0; i < legalMoves.Count; i++)
                 {
                     var m = legalMoves[i];
-                    var simBoard = board.Clone();
-                    var simPiece = simBoard.GetPieceAt(m.piece.Position);
-                    simBoard.MovePiece(simPiece, m.to);
+                    var undo = board.MakeMove(m.piece, m.to);
+                    int eval = Minimax(board, depth - 1, ply + 1, alpha, beta, false, quiescenceDepth);
+                    board.UndoMove(undo);
 
-                    int eval = Minimax(simBoard, depth - 1, ply + 1, alpha, beta, false, quiescenceDepth);
                     if (_searchTimedOut) return maxEval == int.MinValue ? eval : maxEval;
 
                     if (eval > maxEval) maxEval = eval;
@@ -1450,11 +1449,10 @@ namespace Janggi.AI
                 for (int i = 0; i < legalMoves.Count; i++)
                 {
                     var m = legalMoves[i];
-                    var simBoard = board.Clone();
-                    var simPiece = simBoard.GetPieceAt(m.piece.Position);
-                    simBoard.MovePiece(simPiece, m.to);
+                    var undo = board.MakeMove(m.piece, m.to);
+                    int eval = Minimax(board, depth - 1, ply + 1, alpha, beta, true, quiescenceDepth);
+                    board.UndoMove(undo);
 
-                    int eval = Minimax(simBoard, depth - 1, ply + 1, alpha, beta, true, quiescenceDepth);
                     if (_searchTimedOut) return minEval == int.MaxValue ? eval : minEval;
 
                     if (eval < minEval) minEval = eval;
@@ -1501,11 +1499,10 @@ namespace Janggi.AI
                 for (int i = 0; i < limit; i++)
                 {
                     var m = captureMoves[i];
-                    var sim = board.Clone();
-                    var simP = sim.GetPieceAt(m.piece.Position);
-                    sim.MovePiece(simP, m.to);
+                    var undo = board.MakeMove(m.piece, m.to);
+                    int score = Quiescence(board, qDepth - 1, alpha, beta, false);
+                    board.UndoMove(undo);
 
-                    int score = Quiescence(sim, qDepth - 1, alpha, beta, false);
                     if (score > best) best = score;
                     if (score > alpha) alpha = score;
                     if (beta <= alpha) break;
@@ -1518,11 +1515,10 @@ namespace Janggi.AI
                 for (int i = 0; i < limit; i++)
                 {
                     var m = captureMoves[i];
-                    var sim = board.Clone();
-                    var simP = sim.GetPieceAt(m.piece.Position);
-                    sim.MovePiece(simP, m.to);
+                    var undo = board.MakeMove(m.piece, m.to);
+                    int score = Quiescence(board, qDepth - 1, alpha, beta, true);
+                    board.UndoMove(undo);
 
-                    int score = Quiescence(sim, qDepth - 1, alpha, beta, true);
                     if (score < best) best = score;
                     if (score < beta) beta = score;
                     if (beta <= alpha) break;

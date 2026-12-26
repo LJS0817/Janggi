@@ -974,6 +974,15 @@ Label, Button, TextField {
     opacity: 1;
 }
 
+.theme-diff-hell .pause-btn,
+.theme-diff-hell .pause-btn .bg-img-stretch {
+    border-radius: 6px;
+}
+
+.theme-diff-hell .pause-btn-text {
+    color: rgb(30, 58, 95);
+}
+
 .pause-btn-text {
     font-size: 26px;
     color: var(--theme-primary);
@@ -985,16 +994,16 @@ Label, Button, TextField {
 .player-panel {
     width: 100%;
     flex-shrink: 0;
-    padding: 16px 18px;
+    padding: 10px 18px;
     flex-direction: column;
 }
 
 .han-panel {
-    margin-bottom: 12px;
+    margin-bottom: 8px;
 }
 
 .cho-panel {
-    margin-top: 12px;
+    margin-top: 8px;
 }
 
 .panel-status-row {
@@ -1005,13 +1014,13 @@ Label, Button, TextField {
 }
 
 .han-status-row {
-    margin-bottom: 14px;
+    margin-bottom: 8px;
 }
 
 .cho-status-row {
-    padding-top: 14px;
-    margin-top: 12px;
-    margin-bottom: 14px;
+    padding-top: 8px;
+    margin-top: 8px;
+    margin-bottom: 8px;
     border-top-width: 1.5px;
     border-top-color: rgba(195, 199, 205, 0.72);
 }
@@ -1086,7 +1095,6 @@ Label, Button, TextField {
 }
 
 .theme-diff-hell .metric-pill {
-    padding: 0 24px;
     border-color: rgb(186, 200, 216);
     background-color: rgb(248, 251, 254);
 }
@@ -1248,7 +1256,7 @@ Label, Button, TextField {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 16px;
+    padding: 8px 16px;
     transition-property: translate, border-color;
     transition-duration: 0.1s, 0.1s;
 }
@@ -1294,6 +1302,29 @@ Label, Button, TextField {
     opacity: 0.90;
 }
 
+.theme-diff-hell .hand-card {
+    background-color: rgb(248, 251, 254);
+    border-color: rgba(39, 65, 92, 0.55);
+}
+
+.theme-diff-hell .hand-card--han {
+    border-color: rgba(139, 30, 30, 0.38);
+}
+
+.theme-diff-hell .hand-card--selected {
+    border-color: rgb(30, 58, 95);
+}
+
+.theme-diff-hell .hand-card--unusable {
+    border-color: rgb(186, 200, 216);
+    background-color: rgb(239, 244, 249);
+    opacity: 0.55;
+}
+
+.theme-diff-hell .hand-card-bg {
+    opacity: 0.94;
+}
+
 .card-cost-num {
     font-size: 28px;
     -unity-font-style: bold;
@@ -1310,18 +1341,21 @@ Label, Button, TextField {
 }
 
 .card-right-col {
+    flex-grow: 1;
+    height: 100%;
     flex-direction: column;
     align-items: flex-end;
     justify-content: center;
+    padding-left: 8px;
 }
 
 .card-mini-piece {
-    width: 58px;
-    height: 58px;
+    width: 68px;
+    height: 68px;
     align-items: center;
     justify-content: center;
     -unity-background-scale-mode: scale-to-fit;
-    margin-bottom: 4px;
+    margin-bottom: 2px;
 }
 
 .card-mini-glyph {
@@ -1346,9 +1380,10 @@ Label, Button, TextField {
 }
 
 .card-name-label {
-    font-size: 23px;
+    font-size: 20px;
     color: var(--ink-subtext);
     -unity-font-style: bold;
+    -unity-text-align: middle-right;
 }
 
 /* ════════════════════════════════════════════════════════════ */
@@ -1601,18 +1636,46 @@ Label, Button, TextField {
     border-bottom-right-radius: 4px;
 }
 
+.hint-overlay-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.hint-capture-badge-slot {
+    position: absolute;
+    width: 11.1111%;
+    height: 10%;
+}
+
 .hint-capture-badge {
     position: absolute;
-    top: -4%;
-    right: -4%;
-    width: 30%;
-    height: 30%;
-    border-radius: 6px;
-    background-color: var(--han-crimson);
-    color: rgb(255, 255, 255);
-    font-size: 20px;
-    -unity-font-style: bold;
-    -unity-text-align: middle-center;
+    top: -6%;
+    right: -6%;
+    width: 34%;
+    height: 34%;
+    border-radius: 9px;
+    background-color: rgb(168, 36, 28);
+    align-items: center;
+    justify-content: center;
+}
+
+.hint-capture-x-bar {
+    position: absolute;
+    width: 58%;
+    height: 4px;
+    border-radius: 2px;
+    background-color: rgb(255, 255, 255);
+}
+
+.hint-capture-x-bar--a {
+    rotate: 45deg;
+}
+
+.hint-capture-x-bar--b {
+    rotate: -45deg;
 }
 
 /* ── 장군 / 복기(외통수 분석) 하이라이트 링 ── */
@@ -2009,7 +2072,8 @@ Label, Button, TextField {
 /* ════════════════════════════════════════════════════════════ */
 
 .game-play-screen.state--game-over .han-panel,
-.game-play-screen.state--game-over .cho-panel {
+.game-play-screen.state--game-over .cho-panel,
+.game-play-screen.state--game-over .status-toast {
     display: none;
 }
 
@@ -2190,13 +2254,13 @@ Label, Button, TextField {
     border-color: var(--theme-panel-border);
 }
 
-/* ── 장기판 하단 상황 알림 이미지 배너 (docs/notice) ── */
+/* ── 독립 상황 알림 이미지 배너 슬롯 (docs/notice) ── */
 .status-toast {
-    position: absolute;
-    left: 18px;
-    right: 18px;
-    bottom: 18px;
-    height: 102px;
+    position: relative;
+    width: 100%;
+    height: 76px;
+    flex-shrink: 0;
+    margin-top: 8px;
     border-radius: 8px;
     border-width: 2px;
     border-color: var(--theme-toast-cho-border);
@@ -2205,11 +2269,17 @@ Label, Button, TextField {
     justify-content: center;
     visibility: hidden;
     opacity: 0;
+    transition-property: opacity;
+    transition-duration: 0.16s;
 }
 
 .status-toast--visible {
     visibility: visible;
     opacity: 1;
+}
+
+.status-toast--visible.status-toast--idle {
+    opacity: 0.90;
 }
 
 .status-toast--han {
@@ -2241,19 +2311,19 @@ Label, Button, TextField {
     align-items: center;
     justify-content: center;
     width: 100%;
-    padding: 0 58px;
+    padding: 0 44px;
 }
 
 .status-toast-badge {
-    width: 44px;
-    height: 44px;
-    border-radius: 22px;
+    width: 38px;
+    height: 38px;
+    border-radius: 19px;
     background-color: var(--theme-toast-cho-badge-bg);
     color: var(--theme-toast-cho-badge-text);
-    font-size: 24px;
+    font-size: 21px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    margin-right: 14px;
+    margin-right: 12px;
     flex-shrink: 0;
 }
 
@@ -2263,7 +2333,7 @@ Label, Button, TextField {
 }
 
 .status-toast-text {
-    font-size: 26px;
+    font-size: 24px;
     color: var(--theme-toast-cho-text);
     -unity-font-style: bold;
     -unity-text-align: middle-center;

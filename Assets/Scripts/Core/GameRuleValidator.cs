@@ -19,14 +19,18 @@ namespace Janggi.Core
             if (king == null) return false;
 
             var enemySide = side.Opposite();
-            var enemyPieces = board.GetPiecesBySide(enemySide);
+            var rawPieces = board.RawPieces;
+            var kingPos = king.Position;
 
-            foreach (var enemy in enemyPieces)
+            for (int i = 0; i < rawPieces.Count; i++)
             {
+                var enemy = rawPieces[i];
+                if (!enemy.IsAlive || enemy.Side != enemySide) continue;
+
                 var validMoves = MoveRuleFactory.GetValidMoves(board, enemy);
-                foreach (var move in validMoves)
+                for (int m = 0; m < validMoves.Count; m++)
                 {
-                    if (move == king.Position)
+                    if (validMoves[m] == kingPos)
                         return true;
                 }
             }
@@ -36,19 +40,19 @@ namespace Janggi.Core
 
         /// <summary>
         /// 지정된 기물의 이동이 합법적인지 확인합니다.
-        /// 이동 후 자신의 왕이 장군 상태가 되지 않아야 합니다.
+        /// 이동 후 자신의 왕이 장군 상태가 되지 않아야 합니다. (Clone 없는 MakeMove/UndoMove 사용)
         /// </summary>
         public static bool IsMoveLegal(Board board, Piece piece, BoardPosition to)
         {
-            // 보드를 복사하여 시뮬레이션
-            var simBoard = board.Clone();
-            var simPiece = simBoard.GetPieceAt(piece.Position);
-            if (simPiece == null) return false;
+            if (board == null || piece == null) return false;
+            var actualPiece = board.GetPieceAt(piece.Position);
+            if (actualPiece == null || !actualPiece.IsAlive) return false;
 
-            simBoard.MovePiece(simPiece, to);
+            var undo = board.MakeMove(actualPiece, to);
+            bool inCheck = IsInCheck(board, actualPiece.Side);
+            board.UndoMove(undo);
 
-            // 이동 후 자신의 왕이 장군 상태이면 불법 수
-            return !IsInCheck(simBoard, piece.Side);
+            return !inCheck;
         }
 
         /// <summary>
@@ -57,12 +61,12 @@ namespace Janggi.Core
         public static List<BoardPosition> GetLegalMoves(Board board, Piece piece)
         {
             var rawMoves = MoveRuleFactory.GetValidMoves(board, piece);
-            var legalMoves = new List<BoardPosition>();
+            var legalMoves = new List<BoardPosition>(rawMoves.Count);
 
-            foreach (var move in rawMoves)
+            for (int i = 0; i < rawMoves.Count; i++)
             {
-                if (IsMoveLegal(board, piece, move))
-                    legalMoves.Add(move);
+                if (IsMoveLegal(board, piece, rawMoves[i]))
+                    legalMoves.Add(rawMoves[i]);
             }
 
             return legalMoves;
@@ -74,19 +78,45 @@ namespace Janggi.Core
         public static List<(Piece piece, BoardPosition to)> GetAllLegalMovesForSide(
             Board board, PlayerSide side)
         {
-            var allMoves = new List<(Piece, BoardPosition)>();
-            var pieces = board.GetPiecesBySide(side);
+            var allMoves = new List<(Piece, BoardPosition)>(32);
+            var rawPieces = board.RawPieces;
 
-            foreach (var piece in pieces)
+            for (int i = 0; i < rawPieces.Count; i++)
             {
-                var legalMoves = GetLegalMoves(board, piece);
-                foreach (var move in legalMoves)
+                var piece = rawPieces[i];
+                if (!piece.IsAlive || piece.Side != side) continue;
+
+                var rawMoves = MoveRuleFactory.GetValidMoves(board, piece);
+                for (int m = 0; m < rawMoves.Count; m++)
                 {
-                    allMoves.Add((piece, move));
+                    var move = rawMoves[m];
+                    if (IsMoveLegal(board, piece, move))
+                        allMoves.Add((piece, move));
                 }
             }
 
             return allMoves;
+        }
+
+        /// <summary>
+        /// 지정된 진영에 합법수가 1개라도 존재하는지 조기 종료(Early Exit)로 확인합니다.
+        /// </summary>
+        public static bool HasAnyLegalMove(Board board, PlayerSide side)
+        {
+            var rawPieces = board.RawPieces;
+            for (int i = 0; i < rawPieces.Count; i++)
+            {
+                var piece = rawPieces[i];
+                if (!piece.IsAlive || piece.Side != side) continue;
+
+                var rawMoves = MoveRuleFactory.GetValidMoves(board, piece);
+                for (int m = 0; m < rawMoves.Count; m++)
+                {
+                    if (IsMoveLegal(board, piece, rawMoves[m]))
+                        return true;
+                }
+            }
+            return false;
         }
 
         /// <summary>
@@ -95,13 +125,10 @@ namespace Janggi.Core
         /// </summary>
         public static bool IsCheckmate(Board board, PlayerSide side)
         {
-            // 먼저 장군 상태인지 확인
             if (!IsInCheck(board, side))
                 return false;
 
-            // 합법수가 하나라도 있으면 외통수가 아님
-            var allMoves = GetAllLegalMovesForSide(board, side);
-            return allMoves.Count == 0;
+            return !HasAnyLegalMove(board, side);
         }
 
         /// <summary>
@@ -113,8 +140,7 @@ namespace Janggi.Core
             if (IsInCheck(board, side))
                 return false;
 
-            var allMoves = GetAllLegalMovesForSide(board, side);
-            return allMoves.Count == 0;
+            return !HasAnyLegalMove(board, side);
         }
 
         /// <summary>

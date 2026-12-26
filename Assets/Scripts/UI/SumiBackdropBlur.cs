@@ -161,6 +161,24 @@ namespace Janggi.UI
             element.style.filter = StyleKeyword.None;
         }
 
+        public static void ReleaseExcept(AIDifficulty activeDifficulty)
+        {
+            if (s_Cache.Count <= 1) return;
+            var toRemove = new List<AIDifficulty>(s_Cache.Count);
+            foreach (var kvp in s_Cache)
+            {
+                if (kvp.Key != activeDifficulty)
+                {
+                    DestroyTexture(kvp.Value?.BlurredTexture);
+                    toRemove.Add(kvp.Key);
+                }
+            }
+            for (int i = 0; i < toRemove.Count; i++)
+            {
+                s_Cache.Remove(toRemove[i]);
+            }
+        }
+
         public static void ReleaseAll()
         {
             foreach (var kvp in s_Cache)

@@ -12,35 +12,66 @@ namespace Janggi.UI
     /// </summary>
     public static class SumiThemeAssets
     {
-        private const string ResourceFolder = "UI/SumiTheme";
         private const string ResourceRoot = "UI/SumiTheme/";
-        private static readonly Dictionary<string, Texture2D> s_Cache = new Dictionary<string, Texture2D>(128);
-        private static readonly Dictionary<string, StyleBackground> s_BgCache = new Dictionary<string, StyleBackground>(128);
-        private static bool s_IsPreloaded = false;
+        private static readonly Dictionary<string, Texture2D> s_Cache = new Dictionary<string, Texture2D>(64);
+        private static readonly Dictionary<string, StyleBackground> s_BgCache = new Dictionary<string, StyleBackground>(64);
+        private static readonly Dictionary<(AIDifficulty, string), string> s_ThemeKeyCache = new Dictionary<(AIDifficulty, string), string>(96);
+        private static readonly List<string> s_UnloadBuffer = new List<string>(64);
         public static readonly Color DisabledPieceGlyphColor = Hex("#42474D");
 
-        /// <summary>
-        /// 씬 로드 직전 Resources/UI/SumiTheme 내 모든 테마 텍스처를 일괄 선로딩(Preload)하고
-        /// StyleBackground 캐시까지 미리 생성하여 런타임 전환 시 프레임 드롭/끊김을 방지합니다.
-        /// </summary>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-        public static void PreloadAll()
-        {
-            if (s_IsPreloaded && s_Cache.Count > 0) return;
+        private static readonly string[] s_ThemePrefixes = { "easy_", "normal_", "hard_", "hell_" };
 
-            var textures = Resources.LoadAll<Texture2D>(ResourceFolder);
-            if (textures != null)
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticState()
+        {
+            s_Cache.Clear();
+            s_BgCache.Clear();
+            s_ThemeKeyCache.Clear();
+            s_UnloadBuffer.Clear();
+        }
+
+        /// <summary>
+        /// 활성 난이도 이외의 테마 대형 텍스처를 GPU 메모리에서 해제하여 WebGL/모바일 메모리 피크를 줄입니다.
+        /// 메인 메뉴 난이도 목록에 쓰이는 경량 아이콘(piece_cho / piece_king_cho)은 캐시에 유지합니다.
+        /// </summary>
+        public static void UnloadInactiveThemes(AIDifficulty activeDifficulty)
+        {
+            string activePrefix = GetThemeKey(activeDifficulty) + "_";
+            s_UnloadBuffer.Clear();
+
+            foreach (var kvp in s_Cache)
             {
-                for (int i = 0; i < textures.Length; i++)
+                string key = kvp.Key;
+                if (key.StartsWith(activePrefix)) continue;
+
+                bool isOtherTheme = false;
+                for (int i = 0; i < s_ThemePrefixes.Length; i++)
                 {
-                    var tex = textures[i];
-                    if (tex == null) continue;
-                    s_Cache[tex.name] = tex;
-                    s_BgCache[tex.name] = new StyleBackground(tex);
+                    if (key.StartsWith(s_ThemePrefixes[i]))
+                    {
+                        isOtherTheme = true;
+                        break;
+                    }
                 }
+                if (!isOtherTheme) continue;
+
+                // 메인 메뉴 난이도 목록 아이콘은 유지
+                if (key.EndsWith("_piece_cho") || key.EndsWith("_piece_king_cho")) continue;
+
+                s_UnloadBuffer.Add(key);
             }
 
-            s_IsPreloaded = true;
+            for (int i = 0; i < s_UnloadBuffer.Count; i++)
+            {
+                string key = s_UnloadBuffer[i];
+                if (s_Cache.TryGetValue(key, out var tex) && tex != null)
+                {
+                    Resources.UnloadAsset(tex);
+                }
+                s_Cache.Remove(key);
+                s_BgCache.Remove(key);
+            }
+            s_UnloadBuffer.Clear();
         }
 
         public readonly struct ThemeMeta
@@ -175,7 +206,6 @@ namespace Janggi.UI
         public static Texture2D Load(string fileNameWithoutExt)
         {
             if (string.IsNullOrEmpty(fileNameWithoutExt)) return null;
-            if (!s_IsPreloaded) PreloadAll();
 
             if (s_Cache.TryGetValue(fileNameWithoutExt, out var cached) && cached != null)
             {
@@ -194,9 +224,8 @@ namespace Janggi.UI
         public static StyleBackground GetBg(string fileNameWithoutExt)
         {
             if (string.IsNullOrEmpty(fileNameWithoutExt)) return default;
-            if (!s_IsPreloaded) PreloadAll();
 
-            if (s_BgCache.TryGetValue(fileNameWithoutExt, out var cachedBg))
+            if (s_BgCache.TryGetValue(fileNameWithoutExt, out var cachedBg) && cachedBg.value.texture != null)
             {
                 return cachedBg;
             }
@@ -205,14 +234,25 @@ namespace Janggi.UI
             return tex != null ? s_BgCache[fileNameWithoutExt] : default;
         }
 
+        private static string GetCombinedThemeKey(AIDifficulty diff, string suffix)
+        {
+            var pair = (diff, suffix);
+            if (!s_ThemeKeyCache.TryGetValue(pair, out string key))
+            {
+                key = $"{GetThemeKey(diff)}_{suffix}";
+                s_ThemeKeyCache[pair] = key;
+            }
+            return key;
+        }
+
         public static Texture2D GetThemeTex(AIDifficulty diff, string suffix)
         {
-            return Load($"{GetThemeKey(diff)}_{suffix}");
+            return Load(GetCombinedThemeKey(diff, suffix));
         }
 
         public static StyleBackground GetThemeBg(AIDifficulty diff, string suffix)
         {
-            return GetBg($"{GetThemeKey(diff)}_{suffix}");
+            return GetBg(GetCombinedThemeKey(diff, suffix));
         }
 
         public static Texture2D GetUiTex(string name, AIDifficulty diff)
@@ -229,9 +269,8 @@ namespace Janggi.UI
         {
             if (diff == AIDifficulty.Hell)
             {
-                if (!s_IsPreloaded) PreloadAll();
                 string hellKey = $"{name}_hell";
-                if (s_BgCache.TryGetValue(hellKey, out var hellBg))
+                if (s_BgCache.TryGetValue(hellKey, out var hellBg) && hellBg.value.texture != null)
                 {
                     return hellBg;
                 }
@@ -396,6 +435,13 @@ namespace Janggi.UI
         {
             if (isHan) return isKo ? "적 AI" : "Enemy AI";
             return isKo ? "플레이어" : "Player";
+        }
+
+        public static string GetDefaultTurnStatus(PlayerSide turn, bool isKo)
+        {
+            if (turn == PlayerSide.Han)
+                return isKo ? "적 AI 차례 · 상대의 수를 기다리는 중..." : "Enemy AI Turn · Waiting for opponent...";
+            return isKo ? "플레이어 차례 · 기물을 소환하거나 이동하세요" : "Your Turn · Summon or move a piece";
         }
     }
 }

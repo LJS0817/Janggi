@@ -531,10 +531,15 @@ namespace Janggi
         // 5. PvE 적 AI 턴 실행 코루틴
         // ──────────────────────────────────────────────
 
+        private static readonly WaitForSeconds s_WaitAiThink = new WaitForSeconds(0.45f);
+        private static readonly WaitForSeconds s_WaitAiDiscard = new WaitForSeconds(0.32f);
+        private static readonly WaitForSeconds s_WaitAiSummon = new WaitForSeconds(0.5f);
+        private static readonly WaitForSeconds s_WaitAiMove = new WaitForSeconds(0.3f);
+
         private IEnumerator ExecuteAITurnCoroutine()
         {
             _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Thinking"), PlayerSide.Han);
-            yield return new WaitForSeconds(0.45f);
+            yield return s_WaitAiThink;
 
             if (_gameOver) yield break;
 
@@ -562,7 +567,7 @@ namespace Janggi
                 _uiController.ShowStatus(discardMsg, PlayerSide.Han);
 
                 Debug.Log($"[Janggi] AI 패 버리기 #{discardsThisTurn}: {discardedType} -> 새 패: {_hanState.Hand[discardIdx]} (남은 코스트: {_hanState.CurrentCost})");
-                yield return new WaitForSeconds(0.32f);
+                yield return s_WaitAiDiscard;
             }
 
             if (_gameOver) yield break;
@@ -586,7 +591,7 @@ namespace Janggi
                         _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Summoned", LocalizationManager.GetPieceName(aiNewPiece.Type, aiNewPiece.Side), _hanState.CurrentCost), PlayerSide.Han);
 
                         Debug.Log($"[Janggi] AI {pieceType} 소환 완료 (소모: {pieceType.GetCost()}, 남은 코스트: {_hanState.CurrentCost})");
-                        yield return new WaitForSeconds(0.5f);
+                        yield return s_WaitAiSummon;
                         
                         // 만약 AI가 장군 상태였는데 소환으로 방어에 성공했다면 즉시 턴 종료
                         if (_wasCurrentSideInCheckBeforeTurn && !GameRuleValidator.IsInCheck(_board, PlayerSide.Han))
@@ -608,7 +613,7 @@ namespace Janggi
             if (bestPiece != null)
             {
                 _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Moved", LocalizationManager.GetPieceName(bestPiece.Type, bestPiece.Side)), PlayerSide.Han);
-                yield return new WaitForSeconds(0.3f);
+                yield return s_WaitAiMove;
 
                 ExecuteMove(bestPiece, bestTargetPos);
             }

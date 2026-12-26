@@ -108,6 +108,7 @@ namespace Janggi.UI
         private readonly VisualElement _gridBackground;
         private readonly VisualElement _intersectionsGrid;
         private readonly VisualElement _pieceLayer;
+        private readonly VisualElement _hintOverlayLayer;
         private readonly VisualElement _dangerVignette;
         private JanggiGridElement _gridRenderer;
 
@@ -125,8 +126,11 @@ namespace Janggi.UI
         private IVisualElementScheduledItem _hideToastSchedule;
         private PlayerSide _lastToastSide = PlayerSide.Cho;
         private bool _hasAppliedToastTheme = false;
+        private static readonly string[] s_BracketCornerClasses = { "bracket-tl", "bracket-tr", "bracket-bl", "bracket-br" };
+
         private AIDifficulty _appliedToastDifficulty;
         private PlayerSide _appliedToastSide;
+        private bool _isShowingTemporaryStatus = false;
 
         // ── 게임 오버 인라인 결과창 (_13 ~ _16) ──
         private readonly VisualElement _gameOverInlineArea;
@@ -270,9 +274,6 @@ namespace Janggi.UI
         {
             _root = root;
 
-            // 모든 테마 텍스처 및 StyleBackground 캐시 사전 로딩 (전환 시 끊김 방지)
-            SumiThemeAssets.PreloadAll();
-
             // 1. 화면 컨테이너
             _mainMenuScreen = root.Q<VisualElement>("main-menu-screen");
             _gamePlayScreen = root.Q<VisualElement>("game-play-screen");
@@ -362,6 +363,8 @@ namespace Janggi.UI
             _intersectionsGrid = root.Q<VisualElement>("intersections-grid");
             _pieceLayer = root.Q<VisualElement>("piece-layer");
             if (_pieceLayer != null) _pieceLayer.pickingMode = PickingMode.Ignore;
+            _hintOverlayLayer = root.Q<VisualElement>("hint-overlay-layer");
+            if (_hintOverlayLayer != null) _hintOverlayLayer.pickingMode = PickingMode.Ignore;
             _dangerVignette = root.Q<VisualElement>("danger-vignette");
             if (_dangerVignette != null) _dangerVignette.pickingMode = PickingMode.Ignore;
 
@@ -794,6 +797,11 @@ namespace Janggi.UI
                     ShowGameOverModal(_lastModalIsWin, _lastModalIsDraw, _lastModalDiff, _lastModalTurns, _lastModalCaptures, _lastModalSummons, _lastReviewData);
                 }
 
+                if (!_isShowingTemporaryStatus)
+                {
+                    ShowDefaultTurnStatus();
+                }
+
                 RefreshAll();
             }
             catch (System.Exception ex)
@@ -897,15 +905,15 @@ namespace Janggi.UI
             SumiThemeAssets.ApplyBackground(_hanAvatar, SumiThemeAssets.GetThemeBg(difficulty, "ai_avatar"));
             SumiThemeAssets.ApplyBackground(_choPanelBg, SumiThemeAssets.GetThemeBg(difficulty, "panel_player_bg"));
 
-            var pillBg = SumiThemeAssets.GetUiBg("ui_pill_metric", difficulty);
+            var pillBg = SumiThemeAssets.GetBg("ui_pill_metric");
             SumiThemeAssets.ApplyBackground(_hanCostBg, pillBg);
             SumiThemeAssets.ApplyBackground(_hanFieldBg, pillBg);
             SumiThemeAssets.ApplyBackground(_choCostBg, pillBg);
             SumiThemeAssets.ApplyBackground(_choFieldBg, pillBg);
 
-            SumiThemeAssets.ApplyBackground(_btnAdBg, SumiThemeAssets.GetUiBg("ui_btn_ad_brush", difficulty));
-            SumiThemeAssets.ApplyBackground(_btnDiscardBg, SumiThemeAssets.GetUiBg("ui_btn_discard_brush", difficulty));
-            SumiThemeAssets.ApplyBackground(_btnPassBg, SumiThemeAssets.GetUiBg("ui_btn_pass_brush", difficulty));
+            SumiThemeAssets.ApplyBackground(_btnAdBg, SumiThemeAssets.GetBg("ui_btn_ad_brush"));
+            SumiThemeAssets.ApplyBackground(_btnDiscardBg, SumiThemeAssets.GetBg("ui_btn_discard_brush"));
+            SumiThemeAssets.ApplyBackground(_btnPassBg, SumiThemeAssets.GetBg("ui_btn_pass_brush"));
 
             // 4. 배너 / 결과 / 모달 이미지 바인딩
             var primaryBrushBg = SumiThemeAssets.GetThemeBg(difficulty, "btn_primary_brush");
@@ -943,6 +951,10 @@ namespace Janggi.UI
             {
                 _ingameThemeDirty = true;
             }
+
+            // 이전 난이도의 비활성 대형 텍스처 및 블러 캐시 해제 (WebGL/모바일 GPU 메모리 피크 절감)
+            SumiBackdropBlur.ReleaseExcept(difficulty);
+            SumiThemeAssets.UnloadInactiveThemes(difficulty);
         }
 
         private void ApplyBoardBackdropBlur(AIDifficulty difficulty)
@@ -1042,7 +1054,9 @@ namespace Janggi.UI
             if (_ruleGuideModal != null) _ruleGuideModal.style.display = DisplayStyle.None;
             if (_pauseModal != null) _pauseModal.style.display = DisplayStyle.None;
             _hideToastSchedule?.Pause();
+            _isShowingTemporaryStatus = false;
             _statusToast?.RemoveFromClassList("status-toast--visible");
+            _statusToast?.RemoveFromClassList("status-toast--idle");
             HideGameOverModal();
         }
 
@@ -1053,6 +1067,8 @@ namespace Janggi.UI
             if (_gamePlayScreen != null) _gamePlayScreen.style.display = DisplayStyle.Flex;
 
             ApplyBoardBackdropBlur(_selectedDifficulty);
+            SumiBackdropBlur.ReleaseExcept(_selectedDifficulty);
+            SumiThemeAssets.UnloadInactiveThemes(_selectedDifficulty);
             _boardBackdropClip?.schedule.Execute(SyncBoardBackdropTransform);
 
             if (_ingameThemeDirty)
@@ -1060,6 +1076,11 @@ namespace Janggi.UI
                 _ingameThemeDirty = false;
                 RefreshExistingPieceThemeSprites();
                 RefreshPlayerPanels();
+            }
+
+            if (!_isShowingTemporaryStatus)
+            {
+                ShowDefaultTurnStatus();
             }
         }
 
@@ -1905,7 +1926,7 @@ namespace Janggi.UI
                 var targetPiece = _board.GetPieceAt(move);
 
                 if (targetPiece != null && targetPiece.Side != piece.Side)
-                    AddCaptureBracketHint(moveEl);
+                    AddCaptureBracketHint(move);
                 else
                     AddMoveDotHint(moveEl);
             }
@@ -1937,6 +1958,8 @@ namespace Janggi.UI
                     cell.Clear();
                 }
             }
+
+            _hintOverlayLayer?.Clear();
 
             foreach (var pieceEl in _pieceElements.Values)
             {
@@ -2008,8 +2031,9 @@ namespace Janggi.UI
             cell.Add(ring);
         }
 
-        private static void AddCaptureBracketHint(VisualElement cell)
+        private void AddCaptureBracketHint(BoardPosition pos)
         {
+            var cell = _intersectionElements?[pos.Col, pos.Row];
             if (cell == null) return;
             var box = new VisualElement { pickingMode = PickingMode.Ignore };
             box.AddToClassList("hint-capture-box");
@@ -2018,19 +2042,41 @@ namespace Janggi.UI
             fill.AddToClassList("hint-capture-fill");
             box.Add(fill);
 
-            foreach (var cls in new[] { "bracket-tl", "bracket-tr", "bracket-bl", "bracket-br" })
+            for (int i = 0; i < s_BracketCornerClasses.Length; i++)
             {
                 var corner = new VisualElement { pickingMode = PickingMode.Ignore };
                 corner.AddToClassList("bracket-corner");
-                corner.AddToClassList(cls);
+                corner.AddToClassList(s_BracketCornerClasses[i]);
                 box.Add(corner);
             }
 
-            var badge = new Label("×") { pickingMode = PickingMode.Ignore };
-            badge.AddToClassList("hint-capture-badge");
-            box.Add(badge);
-
             cell.Add(box);
+
+            var badge = new VisualElement { pickingMode = PickingMode.Ignore };
+            badge.AddToClassList("hint-capture-badge");
+
+            var barA = new VisualElement { pickingMode = PickingMode.Ignore };
+            barA.AddToClassList("hint-capture-x-bar");
+            barA.AddToClassList("hint-capture-x-bar--a");
+            badge.Add(barA);
+
+            var barB = new VisualElement { pickingMode = PickingMode.Ignore };
+            barB.AddToClassList("hint-capture-x-bar");
+            barB.AddToClassList("hint-capture-x-bar--b");
+            badge.Add(barB);
+
+            if (_hintOverlayLayer != null)
+            {
+                var badgeSlot = new VisualElement { pickingMode = PickingMode.Ignore };
+                badgeSlot.AddToClassList("hint-capture-badge-slot");
+                PositionOverlayOnCell(badgeSlot, pos);
+                badgeSlot.Add(badge);
+                _hintOverlayLayer.Add(badgeSlot);
+            }
+            else
+            {
+                box.Add(badge);
+            }
         }
 
         private static void AddLastFromDiamondHint(VisualElement cell)
@@ -2121,6 +2167,11 @@ namespace Janggi.UI
                     _root.AddToClassList("turn-cho");
                 }
             }
+
+            if (!_isShowingTemporaryStatus)
+            {
+                ShowDefaultTurnStatus();
+            }
         }
 
         private void ApplyStatusToastTheme(AIDifficulty difficulty, PlayerSide side)
@@ -2147,6 +2198,20 @@ namespace Janggi.UI
             }
         }
 
+        private void ShowDefaultTurnStatus()
+        {
+            if (_statusToast == null || _statusToastLabel == null) return;
+
+            _isShowingTemporaryStatus = false;
+            _lastToastSide = _currentTurn;
+            ApplyStatusToastTheme(_selectedDifficulty, _currentTurn);
+
+            bool isKo = LocalizationManager.CurrentLanguage == Language.Korean;
+            _statusToastLabel.text = SumiThemeAssets.GetDefaultTurnStatus(_currentTurn, isKo);
+            _statusToast.AddToClassList("status-toast--visible");
+            _statusToast.AddToClassList("status-toast--idle");
+        }
+
         public void ShowStatus(string message, PlayerSide side = PlayerSide.Cho)
         {
             if (_statusToast == null || _statusToastLabel == null) return;
@@ -2155,18 +2220,20 @@ namespace Janggi.UI
 
             if (string.IsNullOrWhiteSpace(message))
             {
-                _statusToast.RemoveFromClassList("status-toast--visible");
+                ShowDefaultTurnStatus();
                 return;
             }
 
+            _isShowingTemporaryStatus = true;
             _lastToastSide = side;
             ApplyStatusToastTheme(_selectedDifficulty, side);
             _statusToastLabel.text = message;
+            _statusToast.RemoveFromClassList("status-toast--idle");
             _statusToast.AddToClassList("status-toast--visible");
 
             _hideToastSchedule = _statusToast.schedule.Execute(() =>
             {
-                _statusToast.RemoveFromClassList("status-toast--visible");
+                ShowDefaultTurnStatus();
             }).StartingIn(2200);
         }
 
@@ -2285,7 +2352,7 @@ namespace Janggi.UI
 
                 foreach (var pos in _eliminateTargets)
                 {
-                    AddCaptureBracketHint(_intersectionElements[pos.Col, pos.Row]);
+                    AddCaptureBracketHint(pos);
                 }
             }
             else
