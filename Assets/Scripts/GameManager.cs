@@ -118,10 +118,12 @@ namespace Janggi
             if (_isInGame)
             {
                 _uiController.ShowGamePlay();
+                SoundManager.Instance.PlayGameBgm(_aiDifficulty);
             }
             else
             {
                 _uiController.ShowMainMenu();
+                SoundManager.Instance.PlayLobbyBgm();
             }
 
             Debug.Log("[Janggi] UI 바인딩 완료 (PanelRenderer).");
@@ -135,6 +137,7 @@ namespace Janggi
             _aiDifficulty = difficulty;
             _isInGame = true;
             _uiController?.ShowGamePlay();
+            SoundManager.Instance.PlayGameBgm(difficulty);
             InitializeGame();
             Debug.Log($"[Janggi] 게임 시작! 난이도: {difficulty.GetDisplayName()}");
         }
@@ -153,6 +156,7 @@ namespace Janggi
             _isInGame = false;
             _gameOver = true;
             _uiController?.ShowMainMenu();
+            SoundManager.Instance.PlayLobbyBgm();
             Debug.Log("[Janggi] 메인 메뉴로 복귀");
         }
 
@@ -262,6 +266,7 @@ namespace Janggi
             var newPiece = new Piece(pieceType, _currentTurn, spawnPos);
             _board.PlacePiece(newPiece);
 
+            SoundManager.Instance.PlayPieceSummon();
             MobileHapticManager.Instance.Trigger(HapticType.Light);
 
             Debug.Log($"[Janggi] {_currentTurn} {pieceType} 소환됨 @ {spawnPos} (남은 코스트: {currentState.CurrentCost})");
@@ -404,11 +409,13 @@ namespace Janggi
                 var currentPlayerState = GetCurrentPlayerState();
                 currentPlayerState?.AddCost(PlayerState.CaptureCostGain);
 
+                SoundManager.Instance.PlayPieceCapture();
                 MobileHapticManager.Instance.Trigger(HapticType.Medium);
                 Debug.Log($"[Janggi] {captured} 잡힘! ({_currentTurn} 코스트 +{PlayerState.CaptureCostGain} 획득 -> {currentPlayerState?.CurrentCost}, 총 처치: {_playerCaptures})");
             }
             else
             {
+                SoundManager.Instance.PlayPieceMove();
                 MobileHapticManager.Instance.Trigger(HapticType.Light);
             }
 
@@ -586,6 +593,7 @@ namespace Janggi
                         var aiNewPiece = new Piece(pieceType, PlayerSide.Han, spawnPos);
                         _board.PlacePiece(aiNewPiece);
 
+                        SoundManager.Instance.PlayPieceSummon();
                         _uiController.RefreshBoardPieces();
                         _uiController.RefreshPlayerPanels();
                         _uiController.ShowStatus(LocalizationManager.Get("Msg_AI_Summoned", LocalizationManager.GetPieceName(aiNewPiece.Type, aiNewPiece.Side), _hanState.CurrentCost), PlayerSide.Han);
