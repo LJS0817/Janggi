@@ -29,6 +29,13 @@ namespace Janggi.Core
 
         private readonly Random _random = new Random();
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// 에디터 홍보 영상 녹화 시 패 드로우 확률만 제어하기 위한 훅 (빌드 미포함).
+        /// </summary>
+        public static Func<PlayerSide, PieceType?> EditorDrawOverride;
+#endif
+
         public PlayerSide Side { get; private set; }
         public int CurrentCost { get; private set; }
         public List<PieceType> Hand { get; private set; }
@@ -149,6 +156,13 @@ namespace Janggi.Core
         /// </summary>
         private PieceType GetRandomSummonablePiece()
         {
+#if UNITY_EDITOR
+            if (EditorDrawOverride != null)
+            {
+                var rigged = EditorDrawOverride(Side);
+                if (rigged.HasValue) return rigged.Value;
+            }
+#endif
             int roll = _random.Next(100); // 0 ~ 99
             int cumulative = 0;
 
