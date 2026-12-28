@@ -369,19 +369,25 @@ Label, Button, TextField {
     flex-direction: row;
     align-items: center;
     flex-shrink: 1;
+    overflow: hidden;
+    margin-right: 12px;
 }
 
 .menu-seal-square {
-    width: 54px;
-    height: 54px;
-    font-size: 30px;
-    margin-right: 14px;
+    width: 50px;
+    height: 50px;
+    font-size: 28px;
+    margin-right: 12px;
+    flex-shrink: 0;
 }
 
 .menu-header-subtitle {
-    font-size: 27px;
+    font-size: 22px;
     color: var(--ink-text);
     -unity-font-style: bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .menu-header-right {
@@ -430,20 +436,27 @@ Label, Button, TextField {
     border-color: rgba(0, 0, 0, 0);
 }
 
+.util-btn-sound {
+    margin-right: 8px;
+    min-width: 136px;
+    padding: 0 12px;
+}
+
 .util-btn-haptic {
-    margin-right: 12px;
-    min-width: 185px;
+    margin-right: 8px;
+    min-width: 140px;
+    padding: 0 12px;
 }
 
 .util-btn-lang {
-    min-width: 200px;
-    padding: 0 22px 0 30px;
+    min-width: 158px;
+    padding: 0 14px 0 20px;
     border-width: 1.5px;
     border-color: rgba(195, 199, 205, 0.75);
 }
 
 .util-btn-text {
-    font-size: 24px;
+    font-size: 20px;
     -unity-font-style: bold;
     -unity-text-align: middle-center;
 }

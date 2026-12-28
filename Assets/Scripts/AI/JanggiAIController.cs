@@ -338,7 +338,12 @@ namespace Janggi.AI
                 // 차/포 탐색 리롤 (절제된 유보 코스트)
                 if (canFitChariot)
                 {
+                    int hanCombatPieces = CountCombatPieces(board, PlayerSide.Han);
                     int reserveCost = urgency == 0 ? 1 : 3;
+
+                    // 초반 전투 기물이 0기이고 마/상이 손패에 있으면 첫 턴 선발 배치용 2코스트 유보 (왕/사 셔플 방지)
+                    if (hanCombatPieces == 0 && (horseInHand > 0 || elephantInHand > 0))
+                        reserveCost = Math.Max(reserveCost, 2);
 
                     // 공개된 플레이어 패 및 의도 반영 (절제된 범위: ±1 코스트 조절)
                     if (oppProfile.IsRerollingWeak && urgency == 0)
@@ -435,6 +440,10 @@ namespace Janggi.AI
                     int reserveCost = urgency == 0 ? 0 : 2;
                     int hanCombatPieces = CountCombatPieces(board, PlayerSide.Han);
                     int choCombatPieces = CountCombatPieces(board, PlayerSide.Cho);
+
+                    // 초반 전투 기물이 0기이고 마/상이 손패에 있으면 첫 턴 선발 배치용 2코스트 유보 (왕/사 셔플 방지)
+                    if (hanCombatPieces == 0 && (horseInHand > 0 || elephantInHand > 0))
+                        reserveCost = Math.Max(reserveCost, 2);
 
                     // 이미 보드에 포 1기가 올라와 있으면 과잉 리롤 억제 (턴당 1회·2코스트 이상 유보)
                     if (hanCannons >= 1)
@@ -602,13 +611,17 @@ namespace Janggi.AI
 
             bool hasChariot = CountInHand(aiState.Hand, PieceType.Chariot) > 0 && hanFieldCost + 6 <= PlayerState.MaxFieldCost;
             bool hasCannon = CountInHand(aiState.Hand, PieceType.Cannon) > 0 && hanFieldCost + 4 <= PlayerState.MaxFieldCost;
+            int hanCombatPieces = CountCombatPieces(board, PlayerSide.Han);
 
             // 인내심: 차/포가 손패에 있고 급하지 않으면 해당 코스트까지 비축
+            // 단, 보드에 전투 기물이 0기(왕/사만 존재)이고 코스트가 아직 4 미만이면 첫 선발 공격 기물(마/상/졸) 배치를 허용해
+            // 초반 왕/사만 셔플하는 수동적 패턴을 방지합니다.
             if (urgency == 0)
             {
-                if (hasChariot && aiState.CurrentCost < PieceType.Chariot.GetCost())
+                bool allowOpeningAttacker = (hanCombatPieces == 0 && aiState.CurrentCost >= 2 && aiState.CurrentCost < 4);
+                if (hasChariot && aiState.CurrentCost < PieceType.Chariot.GetCost() && !allowOpeningAttacker)
                     return (false, -1, default);
-                if (hasCannon && aiState.CurrentCost < PieceType.Cannon.GetCost())
+                if (hasCannon && aiState.CurrentCost < PieceType.Cannon.GetCost() && !allowOpeningAttacker)
                     return (false, -1, default);
             }
 
@@ -781,23 +794,22 @@ namespace Janggi.AI
                 bool allowOnlyHighSwing = false;
 
                 // (A) 차를 이미 들고 있는데 코스트가 6 미만이면 저가 기물에 코스트 소비 억제 (인내심!)
+                //     단, 보드에 전투 기물이 0기이고 아직 코스트가 4 미만이면 마/상 1기 선발 배치를 허용해 초반 왕/사 셔플 방지
                 if (hasChariotInHand && pieceType != PieceType.Chariot && aiState.CurrentCost < PieceType.Chariot.GetCost())
                 {
-                    if (urgency < 2)
+                    bool allowOpeningScout = (hanCombatPieces == 0 && aiState.CurrentCost >= 2 && aiState.CurrentCost < 4 &&
+                                              (pieceType == PieceType.Horse || pieceType == PieceType.Elephant));
+                    if (urgency < 2 && !allowOpeningScout)
                         allowOnlyHighSwing = true;
                 }
 
                 // (B) 극악에서 차 없이 안전 빌드업 중(urgency==0, cost<6)이면 무분별한 저가 기물 소환 억제
-                //     단, 플레이어가 차/포를 비축(IsHoardingForHeavy)하거나 측면 공세(IsFlankAssault) 중인데 아군 전투 기물이 0기뿐이면
-                //     사전 대응용 첫 전투 기물(마/상/포) 1기 배치를 허용 (졸 남발·수동적 대기 방지)
+                //     단, 아군 전투 기물이 0기뿐이면 초반 템포 및 왕/사 셔플 방지를 위해 첫 전투 기물(마/상/포) 1기 배치 허용
                 if (isHell && !hasChariotInHand && urgency == 0 && aiState.CurrentCost < PieceType.Chariot.GetCost())
                 {
-                    bool needPreemptivePiece = (oppProfile.IsHoardingForHeavy || oppProfile.IsFlankAssault) &&
-                                               hanCombatPieces == 0 &&
-                                               (pieceType == PieceType.Horse || pieceType == PieceType.Elephant || pieceType == PieceType.Cannon);
-                    bool allowFirstTempoPiece = (hanCombatPieces == 0 && !hasCannonInHand && aiState.CurrentCost >= 4 &&
-                                                 (pieceType == PieceType.Horse || pieceType == PieceType.Elephant));
-                    if (!needPreemptivePiece && !allowFirstTempoPiece &&
+                    bool allowFirstTempoPiece = (hanCombatPieces == 0 && aiState.CurrentCost >= 2 &&
+                                                 (pieceType == PieceType.Horse || pieceType == PieceType.Elephant || pieceType == PieceType.Cannon));
+                    if (!allowFirstTempoPiece &&
                         (pieceType == PieceType.Pawn || pieceType == PieceType.Elephant || pieceType == PieceType.Horse))
                         allowOnlyHighSwing = true;
                 }
@@ -1226,7 +1238,7 @@ namespace Janggi.AI
                     break;
 
                 case AIDifficulty.Normal:
-                    chosen = DecideMoveIterative(board, allLegalMoves, maxDepth: 2, quiescenceDepth: 1, budgetMs: 60, in oppProfile, handAwareness);
+                    chosen = DecideMoveIterative(board, allLegalMoves, maxDepth: 2, quiescenceDepth: 2, budgetMs: 70, in oppProfile, handAwareness);
                     break;
 
                 case AIDifficulty.Hard:
@@ -1278,6 +1290,11 @@ namespace Janggi.AI
         {
             SortMovesByMVVLVA(board, moves);
 
+            bool isHanInCheckAtRoot = GameRuleValidator.IsInCheck(board, PlayerSide.Han);
+            int hanCombatPiecesAtRoot = CountCombatPieces(board, PlayerSide.Han);
+            var choKingAtRoot = board.FindKing(PlayerSide.Cho);
+            int urgencyAtRoot = EvaluateDefensiveUrgency(board, null);
+
             (Piece bestPiece, BoardPosition bestTo) = moves[0];
             _searchTimer = Stopwatch.StartNew();
             _searchBudgetMs = budgetMs;
@@ -1316,25 +1333,84 @@ namespace Janggi.AI
                     var m = moves[i];
                     var simBoard = board.Clone();
                     var simPiece = simBoard.GetPieceAt(m.piece.Position);
-                    bool isCapture = simBoard.HasPieceAt(m.to);
+                    var capturedTarget = simBoard.GetPieceAt(m.to);
+                    bool isCapture = capturedTarget != null;
                     simBoard.MovePiece(simPiece, m.to);
 
                     int val = Minimax(simBoard, depth - 1, ply: 1, alpha, beta, isMaximizing: false, quiescenceDepth);
 
-                    // 공개된 플레이어 패 기반 루트 수 미세 보정 (외통수 점수에는 비개입, 상한 제한으로 과잉 위축 방지)
-                    if (handAwareness > 0f &&
-                        val < BoardEvaluator.CheckmateScore - 1000 &&
+                    // 외통수 확정 구간이 아닐 때만 전술 성향(공격적 과감함·차 교환 억제·초반 왕/사 이동 억제) 보정 적용
+                    if (val < BoardEvaluator.CheckmateScore - 1000 &&
                         val > -BoardEvaluator.CheckmateScore + 1000)
                     {
-                        val += EvaluateOpponentHandBoardAdjustment(simBoard, in oppProfile, handAwareness);
+                        if (handAwareness > 0f)
+                        {
+                            val += EvaluateOpponentHandBoardAdjustment(simBoard, in oppProfile, handAwareness);
+                        }
+
+                        bool destAttackedByCho = IsSquareAttackedByCho(simBoard, m.to, m.piece.Type);
+
+                        // 1) 초반/평시 왕·사 무의미 이동 억제 (전투 기물이 보드에 있으면 공격 기물 전개를 최우선!)
+                        if (!isHanInCheckAtRoot && !isCapture &&
+                            (m.piece.Type == PieceType.King || m.piece.Type == PieceType.Advisor))
+                        {
+                            if (hanCombatPiecesAtRoot > 0)
+                            {
+                                int palacePenalty = m.piece.Type == PieceType.King ? 38 : 28;
+                                if (urgencyAtRoot >= 2) palacePenalty /= 4;
+                                val -= palacePenalty;
+                            }
+                            else if (m.piece.Type == PieceType.King)
+                            {
+                                val -= 14;
+                            }
+                        }
+
+                        // 2) 차(車) 무리한 기물 교환 억제:
+                        //    - 상대가 방어 중인 저가 기물(마/상/포/졸/사)을 차로 맞바꾸는 손해 교환 강력 차단 (-95)
+                        //    - 급박한 위기가 아니면 상대 차와의 맞교환도 억제 (-36)해 차의 공격 기동력 보존
+                        if (m.piece.Type == PieceType.Chariot && isCapture && destAttackedByCho)
+                        {
+                            if (capturedTarget.Type != PieceType.Chariot && capturedTarget.Type != PieceType.King)
+                            {
+                                val -= 95;
+                            }
+                            else if (capturedTarget.Type == PieceType.Chariot && urgencyAtRoot < 2)
+                            {
+                                val -= 36;
+                            }
+                        }
+
+                        // 3) 공격적 과감함 보너스: 전투 기물이 안전하게 적 궁성 방향으로 전진하거나 안전한 장군을 걸 때 가점
+                        if (m.piece.Type != PieceType.King && m.piece.Type != PieceType.Advisor && !destAttackedByCho)
+                        {
+                            if (choKingAtRoot != null)
+                            {
+                                int oldDist = Math.Abs(m.piece.Position.Col - choKingAtRoot.Position.Col) +
+                                              Math.Abs(m.piece.Position.Row - choKingAtRoot.Position.Row);
+                                int newDist = Math.Abs(m.to.Col - choKingAtRoot.Position.Col) +
+                                              Math.Abs(m.to.Row - choKingAtRoot.Position.Row);
+                                if (newDist < oldDist)
+                                {
+                                    val += (m.to.Row <= 4 && (m.piece.Type == PieceType.Chariot || m.piece.Type == PieceType.Cannon || m.piece.Type == PieceType.Horse))
+                                        ? 14
+                                        : 9;
+                                }
+                            }
+
+                            if (GameRuleValidator.IsInCheck(simBoard, PlayerSide.Cho))
+                            {
+                                val += 18;
+                            }
+                        }
                     }
 
-                    // 직전 비포획 수를 그대로 되돌리는 왕복(셔플) 감점
+                    // 직전 비포획 수를 그대로 되돌리는 왕복(셔플) 감점 강화
                     if (!isCapture &&
                         _lastHanMoveFrom.HasValue && _lastHanMoveTo.HasValue &&
                         m.piece.Position == _lastHanMoveTo.Value && m.to == _lastHanMoveFrom.Value)
                     {
-                        val -= 14;
+                        val -= 28;
                     }
 
                     if (_searchTimedOut)
@@ -1946,6 +2022,91 @@ namespace Janggi.AI
                             if (adc == 1 && adr == 1)
                             {
                                 bool isCenter = (dp.Col == 4 && dp.Row == 8) || (target.Col == 4 && target.Row == 8);
+                                if (isCenter) return true;
+                            }
+                        }
+                        break;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// 제로-할당 고속 기하 판정으로 target 칸이 플레이어(초) 기물의 공격(되잡기) 사정권에 있는지 검사합니다.
+        /// 차(車)의 무리한 기물 교환 억제 및 안전한 전진 공격 판정에 사용됩니다.
+        /// </summary>
+        private static bool IsSquareAttackedByCho(Board board, BoardPosition target, PieceType targetPieceType)
+        {
+            var choPieces = board.GetPiecesBySide(PlayerSide.Cho);
+            for (int i = 0; i < choPieces.Count; i++)
+            {
+                var atk = choPieces[i];
+                var ap = atk.Position;
+                int dc = target.Col - ap.Col;
+                int dr = target.Row - ap.Row;
+                int adc = Math.Abs(dc);
+                int adr = Math.Abs(dr);
+
+                switch (atk.Type)
+                {
+                    case PieceType.Chariot:
+                        if ((dc == 0 || dr == 0) && CountBetweenOrthogonal(board, ap, target) == 0)
+                            return true;
+                        break;
+
+                    case PieceType.Cannon:
+                        if (targetPieceType == PieceType.Cannon) break;
+                        if ((dc == 0 || dr == 0) && HasSingleNonCannonBridge(board, ap, target))
+                            return true;
+                        break;
+
+                    case PieceType.Horse:
+                        if (adc == 1 && adr == 2)
+                        {
+                            var leg = new BoardPosition(ap.Col, ap.Row + (dr > 0 ? 1 : -1));
+                            if (board.IsEmpty(leg)) return true;
+                        }
+                        else if (adc == 2 && adr == 1)
+                        {
+                            var leg = new BoardPosition(ap.Col + (dc > 0 ? 1 : -1), ap.Row);
+                            if (board.IsEmpty(leg)) return true;
+                        }
+                        break;
+
+                    case PieceType.Elephant:
+                        if (adc == 2 && adr == 3)
+                        {
+                            int sgnC = dc > 0 ? 1 : -1;
+                            int sgnR = dr > 0 ? 1 : -1;
+                            if (board.IsEmpty(new BoardPosition(ap.Col, ap.Row + sgnR)) &&
+                                board.IsEmpty(new BoardPosition(ap.Col + sgnC, ap.Row + sgnR * 2)))
+                                return true;
+                        }
+                        else if (adc == 3 && adr == 2)
+                        {
+                            int sgnC = dc > 0 ? 1 : -1;
+                            int sgnR = dr > 0 ? 1 : -1;
+                            if (board.IsEmpty(new BoardPosition(ap.Col + sgnC, ap.Row)) &&
+                                board.IsEmpty(new BoardPosition(ap.Col + sgnC * 2, ap.Row + sgnR)))
+                                return true;
+                        }
+                        break;
+
+                    case PieceType.Pawn:
+                        // 초 졸은 전진(dr == +1, dc == 0) 또는 좌우(dr == 0, adc == 1)로 공격 가능
+                        if ((dr == 1 && dc == 0) || (dr == 0 && adc == 1))
+                            return true;
+                        break;
+
+                    case PieceType.Advisor:
+                    case PieceType.King:
+                        // 초 궁성(Col 3..5, Row 0..2) 내부 인접 공격
+                        if (target.Col >= 3 && target.Col <= 5 && target.Row >= 0 && target.Row <= 2)
+                        {
+                            if (adc + adr == 1) return true;
+                            if (adc == 1 && adr == 1)
+                            {
+                                bool isCenter = (ap.Col == 4 && ap.Row == 1) || (target.Col == 4 && target.Row == 1);
                                 if (isCenter) return true;
                             }
                         }

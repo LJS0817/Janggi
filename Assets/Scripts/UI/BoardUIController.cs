@@ -30,6 +30,9 @@ namespace Janggi.UI
         // ── 메인 메뉴 요소 (_17) ──
         private readonly VisualElement _menuHeaderBg;
         private readonly Label _menuSubtitle;
+        private readonly Button _btnSoundToggle;
+        private readonly VisualElement _btnSoundBg;
+        private readonly Label _btnSoundLabel;
         private readonly Button _btnHapticToggle;
         private readonly VisualElement _btnHapticBg;
         private readonly Label _btnHapticLabel;
@@ -179,6 +182,7 @@ namespace Janggi.UI
         private readonly VisualElement _btnContinueBg;
         private readonly Label _btnContinueLabel;
         private readonly Button _btnDifficulty;
+        private readonly Button _btnHeaderSound;
         private readonly Button _btnHeaderHaptic;
         private readonly Button _btnHeaderLanguage;
         private readonly Button _btnNewGame;
@@ -281,6 +285,9 @@ namespace Janggi.UI
             // 2. 메인 메뉴 바인딩
             _menuHeaderBg = root.Q<VisualElement>("menu-header-bg");
             _menuSubtitle = root.Q<Label>("menu-subtitle");
+            _btnSoundToggle = root.Q<Button>("btn-sound-toggle");
+            _btnSoundBg = root.Q<VisualElement>("btn-sound-bg");
+            _btnSoundLabel = root.Q<Label>("btn-sound-label");
             _btnHapticToggle = root.Q<Button>("btn-haptic-toggle");
             _btnHapticBg = root.Q<VisualElement>("btn-haptic-bg");
             _btnHapticLabel = root.Q<Label>("btn-haptic-label");
@@ -425,6 +432,7 @@ namespace Janggi.UI
             _btnContinueBg = root.Q<VisualElement>("btn-continue-bg");
             _btnContinueLabel = root.Q<Label>("btn-continue-label");
             _btnDifficulty = root.Q<Button>("btn-difficulty");
+            _btnHeaderSound = root.Q<Button>("btn-header-sound");
             _btnHeaderHaptic = root.Q<Button>("btn-header-haptic");
             _btnHeaderLanguage = root.Q<Button>("btn-header-language");
             _btnNewGame = root.Q<Button>("btn-new-game");
@@ -449,12 +457,14 @@ namespace Janggi.UI
 
             // 테마와 무관한 고정 UI 텍스처는 초기화 시 1회만 바인딩
             SumiThemeAssets.ApplyBackground(_btnRulesBg, SumiThemeAssets.GetBg("ui_btn_rules_brush"));
+            SumiThemeAssets.ApplyBackground(_btnSoundBg, SumiThemeAssets.GetBg("ui_btn_pause"));
             SumiThemeAssets.ApplyBackground(_btnHapticBg, SumiThemeAssets.GetBg("ui_btn_pause"));
             SumiThemeAssets.ApplyBackground(_btnLanguageBg, SumiThemeAssets.GetBg("ui_pill_metric"));
 
             ApplyLocalization();
             LocalizationManager.OnLanguageChanged += ApplyLocalization;
             MobileHapticManager.Instance.OnHapticSettingChanged += OnHapticSettingChanged;
+            SoundManager.Instance.OnSoundSettingChanged += OnSoundSettingChanged;
             ApplyDifficultyTheme(_selectedDifficulty);
 
             if (_boardArea != null)
@@ -472,6 +482,31 @@ namespace Janggi.UI
 
             ApplySafeArea();
             _root.RegisterCallback<GeometryChangedEvent>(OnRootGeometryChanged);
+            _root.RegisterCallback<ClickEvent>(OnGlobalUiClick, TrickleDown.TrickleDown);
+        }
+
+        private void OnGlobalUiClick(ClickEvent evt)
+        {
+            var el = evt.target as VisualElement;
+            while (el != null && el != _root)
+            {
+                if (el is Button btn)
+                {
+                    if (!btn.enabledInHierarchy) return;
+                    if (btn.name == "btn-sound-toggle" || btn.name == "btn-header-sound") return;
+                    SoundManager.Instance.PlayUiClick();
+                    return;
+                }
+
+                if (el.ClassListContains("diff-row") || el.ClassListContains("hand-card"))
+                {
+                    if (!el.enabledInHierarchy || el.ClassListContains("hand-card--disabled")) return;
+                    SoundManager.Instance.PlayUiClick();
+                    return;
+                }
+
+                el = el.parent;
+            }
         }
 
         private void BindDiffRow(AIDifficulty diff, string key)
@@ -529,6 +564,15 @@ namespace Janggi.UI
             if (_btnDifficulty != null)
             {
                 _btnDifficulty.clicked += () => OnDifficultyToggled?.Invoke();
+            }
+
+            if (_btnHeaderSound != null)
+            {
+                _btnHeaderSound.clicked += () =>
+                {
+                    SoundManager.Instance.ToggleSound();
+                    UpdateSoundButtonUI();
+                };
             }
 
             if (_btnHeaderHaptic != null)
@@ -647,6 +691,15 @@ namespace Janggi.UI
                 _btnLanguageToggle.clicked += () => LocalizationManager.ToggleLanguage();
             }
 
+            if (_btnSoundToggle != null)
+            {
+                _btnSoundToggle.clicked += () =>
+                {
+                    SoundManager.Instance.ToggleSound();
+                    UpdateSoundButtonUI();
+                };
+            }
+
             if (_btnHapticToggle != null)
             {
                 _btnHapticToggle.clicked += () =>
@@ -672,6 +725,32 @@ namespace Janggi.UI
             UpdateHapticButtonUI();
         }
 
+        private void OnSoundSettingChanged(bool _)
+        {
+            UpdateSoundButtonUI();
+        }
+
+        public void UpdateSoundButtonUI()
+        {
+            bool isEnabled = SoundManager.HasInstance
+                ? SoundManager.Instance.IsSoundEnabled
+                : (SoundManager.Instance?.IsSoundEnabled ?? true);
+            string key = isEnabled ? "Btn_Sound_On" : "Btn_Sound_Off";
+            string soundText = LocalizationManager.Get(key);
+            if (string.IsNullOrEmpty(soundText) || soundText == key)
+            {
+                bool isKo = LocalizationManager.CurrentLanguage == Language.Korean;
+                soundText = isEnabled
+                    ? (isKo ? "소리: 켜짐" : "Sound: ON")
+                    : (isKo ? "소리: 꺼짐" : "Sound: OFF");
+            }
+            SetButtonLabel(_btnSoundToggle, _btnSoundLabel, soundText);
+            if (_btnHeaderSound != null && _btnHeaderSound.panel != null)
+            {
+                _btnHeaderSound.text = soundText;
+            }
+        }
+
         public void UpdateHapticButtonUI()
         {
             bool isEnabled = MobileHapticManager.HasInstance
@@ -692,11 +771,19 @@ namespace Janggi.UI
             {
                 MobileHapticManager.Instance.OnHapticSettingChanged -= OnHapticSettingChanged;
             }
+            if (SoundManager.HasInstance)
+            {
+                SoundManager.Instance.OnSoundSettingChanged -= OnSoundSettingChanged;
+            }
 
             _hideCalloutSchedule?.Pause();
             _hideToastSchedule?.Pause();
             _adSpinnerSchedule?.Pause();
 
+            if (_root != null)
+            {
+                _root.UnregisterCallback<ClickEvent>(OnGlobalUiClick, TrickleDown.TrickleDown);
+            }
             if (_boardArea != null)
             {
                 _boardArea.UnregisterCallback<GeometryChangedEvent>(OnBoardAreaGeometryChanged);
@@ -777,6 +864,7 @@ namespace Janggi.UI
 
                 UpdateDifficultyDisplay(_selectedDifficulty);
                 UpdateDiscardButtonUI();
+                UpdateSoundButtonUI();
                 UpdateHapticButtonUI();
                 SetAdChanceButtonState(_hasUsedAdChance, true);
 

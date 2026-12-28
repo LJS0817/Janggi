@@ -22,11 +22,11 @@ namespace Janggi.AI
             switch (type)
             {
                 case PieceType.King:     return 10000;
-                case PieceType.Chariot:  return 145;
+                case PieceType.Chariot:  return 165;
                 case PieceType.Cannon:   return 78;
                 case PieceType.Horse:    return 52;
                 case PieceType.Elephant: return 34;
-                case PieceType.Advisor:  return 30;
+                case PieceType.Advisor:  return 28;
                 case PieceType.Pawn:     return 18;
                 default:                 return 0;
             }
@@ -84,19 +84,18 @@ namespace Janggi.AI
                 }
             }
 
-            // 궁성 주변 적 위협 밀집도 (왕 안전도)
+            // 궁성 주변 적 위협 밀집도 (공격적 과감함 강화: 적 궁성 압박에 1.30배 가중)
             score -= EvaluateKingDanger(board, myKing, oppositeSide);
-            score += EvaluateKingDanger(board, enemyKing, forSide);
+            score += (int)Math.Round(EvaluateKingDanger(board, enemyKing, forSide) * 1.30);
 
             // 우세 시 종반 마무리 압박(Mop-up Evaluation):
-            // 기물 점수 +160 이상(2기 이상 공격 기물 우세)일 때만 완만하게(최대 48) 적용해
-            // 일반 전술/스나이핑 경계를 왜곡하지 않으면서 우세 국면의 빠른 외통수 전환을 유도합니다.
+            // 소폭 우세(+50 이상)부터 적극적인 궁성 압박을 유도합니다.
             int materialDiff = myMaterial - enemyMaterial;
-            if (materialDiff >= 160)
+            if (materialDiff >= 50)
             {
                 score += EvaluateMopUpPressure(allPieces, forSide, enemyKing, materialDiff);
             }
-            else if (materialDiff <= -160)
+            else if (materialDiff <= -50)
             {
                 score -= EvaluateMopUpPressure(allPieces, oppositeSide, myKing, -materialDiff);
             }
@@ -260,12 +259,12 @@ namespace Janggi.AI
             var pos = piece.Position;
             bool isHan = piece.Side == PlayerSide.Han;
 
-            // 1. 궁성 내 수비력 평가
+            // 1. 궁성 내 수비력 평가 (초반 왕/사 무의미 이동 유인을 낮추기 위해 보너스 절제)
             if (piece.Type == PieceType.King)
             {
                 int idealRow = isHan ? 8 : 1;
-                if (pos.Col == 4 && pos.Row == idealRow) bonus += 8;
-                else if (pos.Row == (isHan ? 9 : 0)) bonus += 4;
+                if (pos.Col == 4 && pos.Row == idealRow) bonus += 4;
+                else if (pos.Row == (isHan ? 9 : 0)) bonus += 2;
 
                 int advisorDefenders = 0;
                 var myPieces = board.GetPiecesBySide(piece.Side);
@@ -279,7 +278,7 @@ namespace Janggi.AI
                         advisorDefenders++;
                     }
                 }
-                bonus += advisorDefenders * 7;
+                bonus += advisorDefenders * 4;
                 return bonus;
             }
 
@@ -287,7 +286,7 @@ namespace Janggi.AI
             {
                 int centerRow = isHan ? 8 : 1;
                 if (pos.Col >= 3 && pos.Col <= 5 && Math.Abs(pos.Row - centerRow) <= 1)
-                    bonus += 6;
+                    bonus += 2;
                 return bonus;
             }
 
@@ -301,23 +300,23 @@ namespace Janggi.AI
             {
                 case PieceType.Pawn:
                     int advance = isHan ? (9 - pos.Row) : pos.Row;
-                    bonus += advance * 3;
-                    if (pos.Row == (isHan ? 6 : 3)) bonus -= 4; // 소환선 미전개 소폭 감점
+                    bonus += advance * 4;
+                    if (pos.Row == (isHan ? 6 : 3)) bonus -= 5; // 소환선 미전개 감점
                     // 적 궁성 근처 침투 보너스
                     if ((isHan && pos.Row <= 2 && pos.Col >= 3 && pos.Col <= 5) ||
                         (!isHan && pos.Row >= 7 && pos.Col >= 3 && pos.Col <= 5))
                     {
-                        bonus += 14;
+                        bonus += 18;
                     }
                     break;
 
                 case PieceType.Horse:
                     // 마는 중앙 진출 및 적 궁성 3~4칸 거리에서 매우 강력
-                    if (pos.Row >= 3 && pos.Row <= 6) bonus += 16;
+                    if (pos.Row >= 3 && pos.Row <= 6) bonus += 18;
                     else if ((isHan && pos.Row >= 7 && pos.Row <= 8) || (!isHan && pos.Row >= 1 && pos.Row <= 2)) bonus += 6;
-                    if ((isHan && pos.Row <= 3) || (!isHan && pos.Row >= 6)) bonus += 14;
+                    if ((isHan && pos.Row <= 3) || (!isHan && pos.Row >= 6)) bonus += 20;
                     if (pos.Col == 0 || pos.Col == 8) bonus -= 7;
-                    if (pos.Row == (isHan ? 9 : 0)) bonus -= 12; // 최후방 미전개 정체 감점 강화
+                    if (pos.Row == (isHan ? 9 : 0)) bonus -= 14; // 최후방 미전개 정체 감점 강화
                     break;
 
                 case PieceType.Elephant:
@@ -330,13 +329,13 @@ namespace Janggi.AI
                 case PieceType.Chariot:
                     // 차는 적 진영 침투 + 개방된 열 장악 + 적 왕과 같은 행/열 압박이 핵심
                     if ((isHan && pos.Row <= 3) || (!isHan && pos.Row >= 6))
-                        bonus += 28;
+                        bonus += 36;
                     else if (pos.Row >= 4 && pos.Row <= 5)
-                        bonus += 18;
+                        bonus += 22;
 
                     // 최후방 구석 정체 감점 (적극 전개 유도)
                     if (pos.Row == (isHan ? 9 : 0))
-                        bonus -= 14;
+                        bonus -= 16;
 
                     // 실제 개방열 검사 (같은 열에 아군 기물이 적을수록 기동성 상승)
                     bool openFile = true;
@@ -350,21 +349,21 @@ namespace Janggi.AI
                             break;
                         }
                     }
-                    if (openFile) bonus += 12;
+                    if (openFile) bonus += 16;
 
                     // 적 왕과 같은 열 또는 행 조준 보너스
                     if (enemyKing != null && (pos.Col == enemyKing.Position.Col || pos.Row == enemyKing.Position.Row))
-                        bonus += 14;
+                        bonus += 20;
                     break;
 
                 case PieceType.Cannon:
                     // 포는 중앙열(3~5) 및 적 궁성 직선 조준 시 가치 급상승
-                    if (pos.Col >= 3 && pos.Col <= 5) bonus += 16;
+                    if (pos.Col >= 3 && pos.Col <= 5) bonus += 18;
                     if (enemyKing != null && (pos.Col == enemyKing.Position.Col || pos.Row == enemyKing.Position.Row))
                     {
                         int between = CountPiecesBetween(board, pos, enemyKing.Position);
-                        if (between == 1) bonus += 24; // 다리 1개 확보 = 즉시 장군 위협
-                        else if (between == 0) bonus += 8;
+                        if (between == 1) bonus += 30; // 다리 1개 확보 = 즉시 장군 위협
+                        else if (between == 0) bonus += 10;
                     }
                     if ((isHan && pos.Row >= 5 && pos.Row <= 7) || (!isHan && pos.Row >= 2 && pos.Row <= 4))
                         bonus += 6;

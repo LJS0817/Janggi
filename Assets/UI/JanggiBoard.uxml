@@ -18,6 +18,10 @@
                     <ui:Label name="menu-subtitle" text="혼자하는 장기 미니게임" class="menu-header-subtitle"/>
                 </ui:VisualElement>
                 <ui:VisualElement class="menu-header-right">
+                    <ui:Button name="btn-sound-toggle" class="util-img-btn util-btn-sound">
+                        <ui:VisualElement name="btn-sound-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
+                        <ui:Label name="btn-sound-label" text="소리: 켜짐" class="util-btn-text util-btn-text--primary" picking-mode="Ignore"/>
+                    </ui:Button>
                     <ui:Button name="btn-haptic-toggle" class="util-img-btn util-btn-haptic">
                         <ui:VisualElement name="btn-haptic-bg" class="bg-img-layer bg-img-stretch" picking-mode="Ignore"/>
                         <ui:Label name="btn-haptic-label" text="햅틱: 켜짐" class="util-btn-text util-btn-text--primary" picking-mode="Ignore"/>
@@ -437,6 +441,7 @@
                     </ui:Button>
 
                     <ui:Button name="btn-difficulty" text="난이도: 중 (보통) · 수묵정석" class="pause-menu-btn pause-btn-gap"/>
+                    <ui:Button name="btn-header-sound" text="소리: 켜짐" class="pause-menu-btn pause-btn-gap"/>
                     <ui:Button name="btn-header-haptic" text="햅틱: 켜짐" class="pause-menu-btn pause-btn-gap"/>
                     <ui:Button name="btn-header-language" text="한국어" class="pause-menu-btn pause-btn-gap"/>
                     <ui:Button name="btn-new-game" text="재시작" class="pause-menu-btn pause-menu-btn--accent pause-btn-gap"/>
