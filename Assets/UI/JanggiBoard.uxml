@@ -15,7 +15,7 @@
                 <ui:VisualElement name="menu-header-bg" class="bg-img-layer bg-img-header" picking-mode="Ignore"/>
                 <ui:VisualElement class="menu-header-left">
                     <ui:Label name="menu-header-seal" text="將" class="theme-seal menu-seal-square"/>
-                    <ui:Label name="menu-subtitle" text="혼자하는 장기 미니게임" class="menu-header-subtitle"/>
+                    <!-- <ui:Label name="menu-subtitle" text="혼자하는 장기 미니게임" class="menu-header-subtitle"/> -->
                 </ui:VisualElement>
                 <ui:VisualElement class="menu-header-right">
                     <ui:Button name="btn-sound-toggle" class="util-img-btn util-btn-sound">
@@ -40,7 +40,6 @@
                 <ui:VisualElement name="hero-card" class="sumi-panel hero-card">
                     <ui:VisualElement class="hero-artwork-box">
                         <ui:VisualElement name="hero-artwork-img" class="bg-img-layer hero-artwork-img" picking-mode="Ignore"/>
-                        <ui:VisualElement class="hero-artwork-scrim" picking-mode="Ignore"/>
 
                         <!-- 좌상단 계절 테마 배지 -->
                         <ui:VisualElement class="hero-season-badge">

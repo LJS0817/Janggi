@@ -19,11 +19,11 @@ MonoBehaviour:
     m_Items: []
   m_TableData:
   - m_Id: 493253287936
-    m_Localized: Janggi Deckbuilding Defense
+    m_Localized: Janggi arcade
     m_Metadata:
       m_Items: []
   - m_Id: 493316202496
-    m_Localized: Single-player Janggi Strategy
+    m_Localized: Single-player
     m_Metadata:
       m_Items: []
   - m_Id: 493320396800

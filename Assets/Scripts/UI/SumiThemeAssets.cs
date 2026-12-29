@@ -421,15 +421,16 @@ namespace Janggi.UI
 
         public static string GetAdLoadingSub(AIDifficulty diff, bool isKo) => diff switch
         {
-            AIDifficulty.Easy   => isKo ? "청산초입 찬스 · 잠시 기다려 주세요" : "Jade Hills Chance · Loading...",
-            AIDifficulty.Normal => isKo ? "수묵정석 찬스 · 잠시 기다려 주세요" : "Ink Wash Chance · Loading...",
-            AIDifficulty.Hard   => isKo ? "추풍낙엽 찬스 · 잠시 기다려 주세요" : "Autumn Wind Chance · Loading...",
-            AIDifficulty.Hell   => isKo ? "혈묵수라 찬스 · 잠시 기다려 주세요" : "Blood Ink Chance · Loading...",
-            _ => isKo ? "수묵정석 찬스 · 잠시 기다려 주세요" : "Ink Wash Chance · Loading..."
+            _ => isKo ? "잠시 기다려 주세요" : "Loading..."
+            // AIDifficulty.Easy   => isKo ? "청산초입 찬스 · " : "Jade Hills Chance · Loading...",
+            // AIDifficulty.Normal => isKo ? "수묵정석 찬스 · 잠시 기다려 주세요" : "Ink Wash Chance · Loading...",
+            // AIDifficulty.Hard   => isKo ? "추풍낙엽 찬스 · 잠시 기다려 주세요" : "Autumn Wind Chance · Loading...",
+            // AIDifficulty.Hell   => isKo ? "혈묵수라 찬스 · 잠시 기다려 주세요" : "Blood Ink Chance · Loading...",
+            // _ => isKo ? "수묵정석 찬스 · 잠시 기다려 주세요" : "Ink Wash Chance · Loading..."
         };
 
         public static string GetMainHeroDesc(bool isKo)
-            => isKo ? "한 수의 포진으로 전장을 지키는 1인 전략 수비전" : "A tactical 1-player defense built on classic Janggi formations";
+            => "";
 
         public static string GetShortSideText(bool isHan, bool isKo)
         {

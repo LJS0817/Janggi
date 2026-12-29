@@ -226,6 +226,18 @@ namespace Janggi.AI
             return danger;
         }
 
+        private static bool IsOwnKingBetween(Board board, BoardPosition a, BoardPosition b, PlayerSide side)
+        {
+            var king = board.FindKing(side);
+            if (king == null) return false;
+            var k = king.Position;
+            if (a.Col == b.Col && k.Col == a.Col)
+                return k.Row > Math.Min(a.Row, b.Row) && k.Row < Math.Max(a.Row, b.Row);
+            if (a.Row == b.Row && k.Row == a.Row)
+                return k.Col > Math.Min(a.Col, b.Col) && k.Col < Math.Max(a.Col, b.Col);
+            return false;
+        }
+
         private static int CountPiecesBetween(Board board, BoardPosition a, BoardPosition b)
         {
             int count = 0;
@@ -291,7 +303,14 @@ namespace Janggi.AI
             }
 
             // 2. 공격 기물 위치 평가
-            if (pos.Col >= 3 && pos.Col <= 5)
+            // 자기 궁성(3x3) 안의 공격 기물은 왕/사의 행마·피난처를 막고 기동성도 낮으므로
+            // 중앙열 보너스를 주지 않고 혼잡 감점을 적용 (최후방 소환 시 왕 바로 뒤/옆 편향 방지)
+            bool inOwnPalace = pos.Col >= 3 && pos.Col <= 5 && (isHan ? pos.Row >= 7 : pos.Row <= 2);
+            if (inOwnPalace)
+            {
+                bonus -= 8;
+            }
+            else if (pos.Col >= 3 && pos.Col <= 5)
             {
                 bonus += 10;
             }
@@ -337,13 +356,14 @@ namespace Janggi.AI
                     if (pos.Row == (isHan ? 9 : 0))
                         bonus -= 16;
 
-                    // 실제 개방열 검사 (같은 열에 아군 기물이 적을수록 기동성 상승)
+                    // 실제 개방열 검사: 전진 방향(적 진영 쪽)에 아군 기물이 하나라도 막고 있으면 개방열 아님
+                    // (자기 왕 바로 뒤에 선 차를 '개방열'로 오판하던 문제 수정)
                     bool openFile = true;
-                    for (int r = 1; r <= 8; r++)
+                    int fwd = isHan ? -1 : 1;
+                    for (int r = pos.Row + fwd; r >= 0 && r < BoardPosition.MaxRow; r += fwd)
                     {
-                        if (r == pos.Row) continue;
                         var p = board.GetPieceAt(new BoardPosition(pos.Col, r));
-                        if (p != null && p.Side == piece.Side && p.Type == PieceType.Pawn)
+                        if (p != null && p.Side == piece.Side)
                         {
                             openFile = false;
                             break;
@@ -351,8 +371,11 @@ namespace Janggi.AI
                     }
                     if (openFile) bonus += 16;
 
-                    // 적 왕과 같은 열 또는 행 조준 보너스
-                    if (enemyKing != null && (pos.Col == enemyKing.Position.Col || pos.Row == enemyKing.Position.Row))
+                    // 적 왕과 같은 열 또는 행 조준 보너스 (사이에 낀 기물이 1개 이하일 때만 실질 압박으로 인정)
+                    // 단, 그 1개가 자기 왕이면 조준이 아니라 자기 왕 뒤에 숨은 것이므로 제외
+                    if (enemyKing != null && (pos.Col == enemyKing.Position.Col || pos.Row == enemyKing.Position.Row) &&
+                        CountPiecesBetween(board, pos, enemyKing.Position) <= 1 &&
+                        !IsOwnKingBetween(board, pos, enemyKing.Position, piece.Side))
                         bonus += 20;
                     break;
 

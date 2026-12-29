@@ -43,7 +43,7 @@ namespace Janggi.Core
         private bool _isAppPaused = false;
         private Coroutine _fadeCoroutine;
 
-        private const float DefaultBgmVolume = 0.05f;
+        private const float DefaultBgmVolume = 0.2f;
         private const float DefaultSfxVolume = 0.85f;
 
         private const string SfxPieceWoodPath        = "Audio/SFX/sfx_piece_wood";

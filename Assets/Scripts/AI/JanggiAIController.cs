@@ -696,7 +696,10 @@ namespace Janggi.AI
                         ? undevelopedCount * 8
                         : 0;
 
-                    int total = score + bestCapBonus + tierBonus - idlePenalty;
+                    // 소환 직후 갈 곳이 거의 없는 칸(예: 왕 바로 뒤 9행 중앙)은 사실상 죽은 기물이므로 감점
+                    int boxedPenalty = (pieceType != PieceType.Pawn && moves.Count <= 1) ? 14 : 0;
+
+                    int total = score + bestCapBonus + tierBonus - idlePenalty - boxedPenalty;
                     if (total > bestScore)
                     {
                         bestScore = total;
@@ -923,8 +926,14 @@ namespace Janggi.AI
                         if (pieceType == PieceType.Chariot) idleBackRankPenalty /= 3;
                     }
 
+                    // 소환 직후 갈 곳이 거의 없는 칸(예: 왕 바로 뒤 9행 중앙)은 사실상 죽은 기물이므로 감점하고
+                    // 아래의 중앙열 선호 보정에서도 제외 (9행 3~5열은 전부 자기 궁성 칸이라 왕 근처 편향의 원인이 됨)
+                    int spawnMobility = GameRuleValidator.GetLegalMoves(simBoard, newPiece).Count;
+                    bool isBoxedSpawn = pieceType != PieceType.Pawn && spawnMobility <= 1;
+                    if (isBoxedSpawn) strategicBonus -= 14;
+
                     // 공개된 상대 패 및 빌드업/공세 의도 기반 소환 열(Column) 선호 보정 (졸 남발 방지: 전투 주력 기물 한정)
-                    if ((oppProfile.CanSummonChariotNext || oppProfile.IsHoardingForHeavy) && pos.Col >= 3 && pos.Col <= 5)
+                    if ((oppProfile.CanSummonChariotNext || oppProfile.IsHoardingForHeavy) && !isBoxedSpawn && pos.Col >= 3 && pos.Col <= 5)
                     {
                         if (pieceType == PieceType.Chariot)
                             strategicBonus += (int)Math.Round(10 * handAwareness);

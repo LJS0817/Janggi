@@ -499,15 +499,6 @@ Label, Button, TextField {
     opacity: 0.92;
 }
 
-.hero-artwork-scrim {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 64px;
-    background-color: rgba(29, 28, 23, 0.08);
-}
-
 .hero-season-badge {
     position: absolute;
     top: 20px;
@@ -2224,6 +2215,10 @@ Label, Button, TextField {
     margin: 0;
 }
 
+.pause-btn-gap {
+    margin-bottom: 14px;
+}
+
 .inline-btn-primary {
     margin-right: 16px;
     border-radius: 10px;
@@ -2497,10 +2492,6 @@ Label, Button, TextField {
     font-size: 30px;
 }
 
-.pause-btn-gap {
-    margin-bottom: 14px;
-}
-
 .pause-menu-btn {
     width: 100%;
     height: 78px;
@@ -2513,6 +2504,10 @@ Label, Button, TextField {
     font-size: 27px;
     -unity-font-style: bold;
     margin: 0;
+}
+
+.pause-btn-gap {
+    margin-bottom: 14px;
 }
 
 .pause-menu-btn:hover,
