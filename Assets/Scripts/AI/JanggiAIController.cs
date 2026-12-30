@@ -1021,13 +1021,38 @@ namespace Janggi.AI
                     var legalMoves = GameRuleValidator.GetLegalMoves(simBoard, newPiece);
                     foreach (var move in legalMoves)
                     {
-                        var afterMove = simBoard.Clone();
-                        var simMoved = afterMove.GetPieceAt(newPiece.Position);
-                        afterMove.MovePiece(simMoved, move);
+                        var undo = simBoard.MakeMove(newPiece, move);
+                        bool isMate = GameRuleValidator.IsCheckmate(simBoard, PlayerSide.Cho);
+                        simBoard.UndoMove(undo);
 
-                        if (GameRuleValidator.IsCheckmate(afterMove, PlayerSide.Cho))
+                        if (isMate)
                         {
                             return (true, i, pos);
+                        }
+                    }
+
+                    // 소환한 기물이 기존 아군 포의 포다리가 되어 즉시 1수 외통을 만드는 조합 탐색
+                    if (pieceType != PieceType.Cannon)
+                    {
+                        var hanPieces = simBoard.GetPiecesBySide(PlayerSide.Han);
+                        for (int p = 0; p < hanPieces.Count; p++)
+                        {
+                            var cannon = hanPieces[p];
+                            if (cannon.Type != PieceType.Cannon) continue;
+                            if (cannon.Position.Col != pos.Col && cannon.Position.Row != pos.Row) continue;
+
+                            var cannonMoves = GameRuleValidator.GetLegalMoves(simBoard, cannon);
+                            for (int cm = 0; cm < cannonMoves.Count; cm++)
+                            {
+                                var undo = simBoard.MakeMove(cannon, cannonMoves[cm]);
+                                bool isMate = GameRuleValidator.IsCheckmate(simBoard, PlayerSide.Cho);
+                                simBoard.UndoMove(undo);
+
+                                if (isMate)
+                                {
+                                    return (true, i, pos);
+                                }
+                            }
                         }
                     }
                 }
@@ -1344,83 +1369,112 @@ namespace Janggi.AI
                     var simPiece = simBoard.GetPieceAt(m.piece.Position);
                     var capturedTarget = simBoard.GetPieceAt(m.to);
                     bool isCapture = capturedTarget != null;
+                    bool originAttackedByCho = isCapture && IsSquareAttackedByCho(board, m.piece.Position, m.piece.Type);
                     simBoard.MovePiece(simPiece, m.to);
 
-                    int val = Minimax(simBoard, depth - 1, ply: 1, alpha, beta, isMaximizing: false, quiescenceDepth);
+                    // 루트 전술 보정(rootBias)을 Minimax 호출 전에 선계산하여
+                    // searchAlpha = alpha - rootBias로 window-shifting함으로써
+                    // Fail-Low된 열등한 수가 루트 보정으로 최선수를 역전하는 Alpha-Beta 버그를 원천 차단합니다.
+                    int handAdj = handAwareness > 0f
+                        ? EvaluateOpponentHandBoardAdjustment(simBoard, in oppProfile, handAwareness)
+                        : 0;
+                    int rootBias = handAdj;
 
-                    // 외통수 확정 구간이 아닐 때만 전술 성향(공격적 과감함·차 교환 억제·초반 왕/사 이동 억제) 보정 적용
-                    if (val < BoardEvaluator.CheckmateScore - 1000 &&
-                        val > -BoardEvaluator.CheckmateScore + 1000)
+                    bool destAttackedByCho = IsSquareAttackedByCho(simBoard, m.to, m.piece.Type);
+                    // 보드상 안전하더라도 상대 손패 소환 스나이핑 위험이 큰 칸(handAdj < -15)은 안전 보너스 제외
+                    bool isTrulySafe = !destAttackedByCho && handAdj >= -15;
+                    bool causesCheck = GameRuleValidator.IsInCheck(simBoard, PlayerSide.Cho);
+
+                    // 1) 초반/평시 왕·사 무의미 이동 억제 (전투 기물이 보드에 있으면 공격 기물 전개를 최우선!)
+                    if (!isHanInCheckAtRoot && !isCapture &&
+                        (m.piece.Type == PieceType.King || m.piece.Type == PieceType.Advisor))
                     {
-                        if (handAwareness > 0f)
+                        if (hanCombatPiecesAtRoot > 0)
                         {
-                            val += EvaluateOpponentHandBoardAdjustment(simBoard, in oppProfile, handAwareness);
+                            int palacePenalty = m.piece.Type == PieceType.King ? 38 : 28;
+                            if (urgencyAtRoot >= 2) palacePenalty /= 4;
+                            rootBias -= palacePenalty;
                         }
-
-                        bool destAttackedByCho = IsSquareAttackedByCho(simBoard, m.to, m.piece.Type);
-
-                        // 1) 초반/평시 왕·사 무의미 이동 억제 (전투 기물이 보드에 있으면 공격 기물 전개를 최우선!)
-                        if (!isHanInCheckAtRoot && !isCapture &&
-                            (m.piece.Type == PieceType.King || m.piece.Type == PieceType.Advisor))
+                        else if (m.piece.Type == PieceType.King)
                         {
-                            if (hanCombatPiecesAtRoot > 0)
-                            {
-                                int palacePenalty = m.piece.Type == PieceType.King ? 38 : 28;
-                                if (urgencyAtRoot >= 2) palacePenalty /= 4;
-                                val -= palacePenalty;
-                            }
-                            else if (m.piece.Type == PieceType.King)
-                            {
-                                val -= 14;
-                            }
-                        }
-
-                        // 2) 차(車) 무리한 기물 교환 억제:
-                        //    - 상대가 방어 중인 저가 기물(마/상/포/졸/사)을 차로 맞바꾸는 손해 교환 강력 차단 (-95)
-                        //    - 급박한 위기가 아니면 상대 차와의 맞교환도 억제 (-36)해 차의 공격 기동력 보존
-                        if (m.piece.Type == PieceType.Chariot && isCapture && destAttackedByCho)
-                        {
-                            if (capturedTarget.Type != PieceType.Chariot && capturedTarget.Type != PieceType.King)
-                            {
-                                val -= 95;
-                            }
-                            else if (capturedTarget.Type == PieceType.Chariot && urgencyAtRoot < 2)
-                            {
-                                val -= 36;
-                            }
-                        }
-
-                        // 3) 공격적 과감함 보너스: 전투 기물이 안전하게 적 궁성 방향으로 전진하거나 안전한 장군을 걸 때 가점
-                        if (m.piece.Type != PieceType.King && m.piece.Type != PieceType.Advisor && !destAttackedByCho)
-                        {
-                            if (choKingAtRoot != null)
-                            {
-                                int oldDist = Math.Abs(m.piece.Position.Col - choKingAtRoot.Position.Col) +
-                                              Math.Abs(m.piece.Position.Row - choKingAtRoot.Position.Row);
-                                int newDist = Math.Abs(m.to.Col - choKingAtRoot.Position.Col) +
-                                              Math.Abs(m.to.Row - choKingAtRoot.Position.Row);
-                                if (newDist < oldDist)
-                                {
-                                    val += (m.to.Row <= 4 && (m.piece.Type == PieceType.Chariot || m.piece.Type == PieceType.Cannon || m.piece.Type == PieceType.Horse))
-                                        ? 14
-                                        : 9;
-                                }
-                            }
-
-                            if (GameRuleValidator.IsInCheck(simBoard, PlayerSide.Cho))
-                            {
-                                val += 18;
-                            }
+                            rootBias -= 14;
                         }
                     }
 
-                    // 직전 비포획 수를 그대로 되돌리는 왕복(셔플) 감점 강화
+                    // 2) 안전 포획 / 이득 교환 / 장군 포획 적극 우대
+                    if (isCapture)
+                    {
+                        int capVal = BoardEvaluator.GetPieceValue(capturedTarget.Type);
+                        int atkVal = BoardEvaluator.GetPieceValue(m.piece.Type);
+
+                        if (isTrulySafe)
+                        {
+                            // 되잡히지 않고 상대 손패 스나이핑 위험도 없는 안전한 포획은 망설이지 않고 우선 실행
+                            rootBias += capVal >= 50 ? 14 : 8;
+                        }
+                        else if (!destAttackedByCho && capVal > atkVal)
+                        {
+                            rootBias += 8;
+                        }
+                        else if (capVal > atkVal)
+                        {
+                            // 되잡히더라도 상위 기물을 잡는 순이득 교환은 적극 실행
+                            rootBias += 8;
+                        }
+                        else if (m.piece.Type == PieceType.Chariot &&
+                                 capturedTarget.Type == PieceType.Chariot &&
+                                 urgencyAtRoot < 2 && !causesCheck && !originAttackedByCho)
+                        {
+                            // 위기가 아니고 내 차도 안전할 때만 무리한 차 맞교환을 소폭 억제
+                            rootBias -= 16;
+                        }
+
+                        if (causesCheck)
+                        {
+                            // 잡으면서 장군을 거는 공격적 포획 우대
+                            rootBias += 12;
+                        }
+                    }
+
+                    // 3) 공격적 과감함 보너스: 전투 기물이 안전하게 적 궁성 방향으로 전진하거나 안전한 장군을 걸 때 가점
+                    if (m.piece.Type != PieceType.King && m.piece.Type != PieceType.Advisor && isTrulySafe)
+                    {
+                        if (choKingAtRoot != null)
+                        {
+                            int oldDist = Math.Abs(m.piece.Position.Col - choKingAtRoot.Position.Col) +
+                                          Math.Abs(m.piece.Position.Row - choKingAtRoot.Position.Row);
+                            int newDist = Math.Abs(m.to.Col - choKingAtRoot.Position.Col) +
+                                          Math.Abs(m.to.Row - choKingAtRoot.Position.Row);
+                            if (newDist < oldDist)
+                            {
+                                rootBias += (m.to.Row <= 4 && (m.piece.Type == PieceType.Chariot || m.piece.Type == PieceType.Cannon || m.piece.Type == PieceType.Horse))
+                                    ? 14
+                                    : 9;
+                            }
+                        }
+
+                        if (causesCheck && !isCapture)
+                        {
+                            rootBias += 18;
+                        }
+                    }
+
+                    // 4) 직전 비포획 수를 그대로 되돌리는 왕복(셔플) 감점
                     if (!isCapture &&
                         _lastHanMoveFrom.HasValue && _lastHanMoveTo.HasValue &&
                         m.piece.Position == _lastHanMoveTo.Value && m.to == _lastHanMoveFrom.Value)
                     {
-                        val -= 28;
+                        rootBias -= 28;
                     }
+
+                    int searchAlpha = Math.Max(-BoardEvaluator.CheckmateScore - 1000, alpha - rootBias);
+                    int rawVal = Minimax(simBoard, depth - 1, ply: 1, searchAlpha, beta, isMaximizing: false, quiescenceDepth);
+
+                    // 외통수 확정 구간에서는 루트 보정 없이 순수 외통 점수만 사용
+                    int val = (rawVal < BoardEvaluator.CheckmateScore - 1000 &&
+                               rawVal > -BoardEvaluator.CheckmateScore + 1000)
+                        ? rawVal + rootBias
+                        : rawVal;
 
                     if (_searchTimedOut)
                     {
@@ -1561,12 +1615,12 @@ namespace Janggi.AI
 
             if (isMaximizing)
             {
-                if (standPat >= beta) return beta;
+                if (standPat >= beta) return standPat;
                 if (standPat > alpha) alpha = standPat;
             }
             else
             {
-                if (standPat <= alpha) return alpha;
+                if (standPat <= alpha) return standPat;
                 if (standPat < beta) beta = standPat;
             }
 
@@ -1779,6 +1833,11 @@ namespace Janggi.AI
                 int cannonRisk = 0;
                 int[] choCannonCols = { 1, 7 };
 
+                // 남은 초 포진지가 완전히 봉쇄되었는지 확인 (2곳 모두 점거 시 상대 손패의 4코스트 포 완전 봉인!)
+                bool choCannonFullyBlocked =
+                    boardAfterHanTurn.HasPieceAt(new BoardPosition(1, 2)) &&
+                    boardAfterHanTurn.HasPieceAt(new BoardPosition(7, 2));
+
                 for (int c = 0; c < choCannonCols.Length; c++)
                 {
                     int col = choCannonCols[c];
@@ -1787,8 +1846,12 @@ namespace Janggi.AI
 
                     if (occ != null && occ.Side == PlayerSide.Han)
                     {
-                        // 포 소환지 직접 점거(빌드업 차단): 다음 턴 임박 시 +16, 2턴 전 예고 시 +8
-                        posBonus += opp.CanSummonCannonNext ? 16 : 8;
+                        // 포 소환지 직접 점거(빌드업 차단):
+                        // 마지막 포진지까지 완전 봉쇄하면 상대 포 카드를 완전히 묶으므로 높은 전략 보너스 부여
+                        if (choCannonFullyBlocked)
+                            posBonus += opp.CanSummonCannonNext ? 48 : 24;
+                        else
+                            posBonus += opp.CanSummonCannonNext ? 18 : 10;
                         continue;
                     }
 
@@ -1902,7 +1965,7 @@ namespace Janggi.AI
                 snipePenalty += chariotRisk;
             }
 
-            int maxPos = awareness >= 0.95f ? 24 : (awareness >= 0.65f ? 16 : 8);
+            int maxPos = awareness >= 0.95f ? 56 : (awareness >= 0.65f ? 48 : 24);
             int maxSnipe = awareness >= 0.95f ? 72 : (awareness >= 0.65f ? 62 : 32);
 
             int scaledPos = Math.Min(maxPos, (int)Math.Round(posBonus * awareness));
